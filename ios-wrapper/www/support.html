@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>고객지원 · 무제</title>
+<meta name="theme-color" content="#000000">
+<meta name="author" content="안나">
+<meta name="description" content="「무제」 고객지원 · 자주 묻는 질문 · 문의 이메일">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<style>
+  :root{
+    --bg:#000000; --surface:#0D0D0D; --border:#262626;
+    --text:#FFFFFF; --muted:#9A9A9A; --faint:#666666;
+  }
+  *{box-sizing:border-box;}
+  html{background:#000; color-scheme:dark;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+    font-size:15px; line-height:1.75; -webkit-font-smoothing:antialiased;
+    word-break:keep-all; overflow-wrap:anywhere;
+  }
+  ::selection{background:#fff; color:#000;}
+  a{color:#fff;}
+  .wrap{max-width:720px; margin:0 auto; padding:56px 24px 80px;}
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand svg{width:28px; height:28px; display:block;}
+  .brand-name{font-size:15px; font-weight:700; letter-spacing:.34em;}
+  h1{font-size:28px; font-weight:800; letter-spacing:-.01em; margin:28px 0 6px;}
+  .meta{font-size:13px; color:var(--muted); margin:0 0 34px;}
+  .meta span{color:var(--faint); margin:0 8px;}
+  .contact{
+    background:#FFFFFF; color:#000000; border-radius:16px; padding:20px 20px;
+    margin:0 0 40px;
+  }
+  .contact .c-title{font-size:12px; font-weight:700; letter-spacing:.12em; color:#333; margin:0 0 4px;}
+  .contact .c-mail{font-size:19px; font-weight:800; letter-spacing:-.01em; margin:0 0 6px;}
+  .contact a{color:#000; text-decoration:underline; text-underline-offset:3px;}
+  .contact .c-note{font-size:12.5px; color:#3A3A3A; margin:0;}
+  h2{font-size:17px; font-weight:700; margin:38px 0 10px; letter-spacing:-.01em;}
+  h2 .num{color:var(--faint); font-weight:600; margin-right:8px; font-variant-numeric:tabular-nums;}
+  p{margin:0 0 10px; color:#E6E6E6;}
+  ul{margin:0 0 10px; padding-left:18px; color:#E6E6E6;}
+  li{margin:0 0 6px;}
+  strong{color:#fff; font-weight:700;}
+  .faq{border:1px solid var(--border); border-radius:16px; background:var(--surface); overflow:hidden; margin:0 0 12px;}
+  .faq details{border-bottom:1px solid #191919;}
+  .faq details:last-child{border-bottom:0;}
+  .faq summary{list-style:none; cursor:pointer; padding:16px 18px; font-size:15px; font-weight:600; color:#fff; display:flex; gap:10px; align-items:flex-start;}
+  .faq summary::-webkit-details-marker{display:none;}
+  .faq summary .q{flex:none; color:#777; font-weight:600; font-variant-numeric:tabular-nums;}
+  .faq .a{padding:0 18px 18px 42px; font-size:14px; color:#BDBDBD; line-height:1.75;}
+  .faq .a p{margin:0 0 8px; color:#BDBDBD;}
+  .faq .a p:last-child{margin-bottom:0;}
+  .faq .a a{color:#fff;}
+  .faq .a ul{padding-left:16px; margin:0 0 8px;}
+  hr{border:0; border-top:1px solid var(--border); margin:44px 0 22px;}
+  footer{font-size:12.5px; color:var(--faint); line-height:1.8;}
+  footer b{color:var(--muted); font-weight:600;}
+  footer a{color:var(--muted);}
+  @media (max-width:480px){
+    .wrap{padding:40px 20px 64px;}
+    h1{font-size:24px;}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand">
+    <svg viewBox="0 0 48 48" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="9" y="6.5" width="30" height="35" rx="4.5"/>
+      <path d="M16.5 17.5h15M16.5 24.5h15M16.5 31.5h9"/>
+    </svg>
+    <span class="brand-name">무제</span>
+  </div>
+
+  <h1>고객지원</h1>
+  <p class="meta">「무제」 · 잠금 일기·캘린더·가계부<span>·</span>개발자 안나</p>
+
+  <div class="contact">
+    <p class="c-title">문의</p>
+    <p class="c-mail"><a href="mailto:jellyfish202526@gmail.com">jellyfish202526@gmail.com</a></p>
+    <p class="c-note">앱 이름과 함께 문의 내용을 적어 보내 주세요. 보통 2영업일 안에 답장드립니다.</p>
+  </div>
+
+  <h2><span class="num">1</span>자주 묻는 질문</h2>
+
+  <div class="faq">
+    <details>
+      <summary><span class="q">Q</span><span>기록은 어디에 저장되나요? 서버로 올라가나요?</span></summary>
+      <div class="a"><p>아니요. 기록·일정·일기·지출·사진은 <strong>이 기기 안에만</strong> 저장됩니다. 계정 서버가 없고, 개발자도 내용을 볼 수 없습니다. 광고나 분석 도구도 쓰지 않습니다.</p></div>
+    </details>
+    <details>
+      <summary><span class="q">Q</span><span>기기를 바꾸면 기록을 옮길 수 있나요?</span></summary>
+      <div class="a">
+        <p>네, <strong>백업 파일</strong>로 옮길 수 있습니다.</p>
+        <ul>
+          <li>이전 기기: 설정 → 백업 → <strong>전체 백업</strong>(사진 포함) 또는 <strong>텍스트만 백업</strong> → 파일 앱에 저장</li>
+          <li>새 기기: 같은 계정을 만든 뒤 설정 → <strong>백업 가져오기</strong> → 백업 파일 선택 → 복원</li>
+        </ul>
+        <p>클라우드 자동 백업은 추후 PRO 기능으로 준비하고 있습니다. 아직 제공하지 않습니다.</p>
+      </div>
+    </details>
+    <details>
+      <summary><span class="q">Q</span><span>4자리 암호를 잊어버렸어요.</span></summary>
+      <div class="a"><p>잠금 화면의 <strong>암호를 잊으셨나요?</strong>에서 가입할 때 받은 <strong>복구코드</strong>를 입력하면 새 4자리 암호로 바꿀 수 있습니다. 복구코드는 가입할 때 한 번만 보여 주며, 복구코드가 없으면 기존 데이터를 열 수 없습니다.</p></div>
+    </details>
+    <details>
+      <summary><span class="q">Q</span><span>Face ID로 잠금을 풀고 싶어요.</span></summary>
+      <div class="a"><p>iOS 앱에서 설정 → 일반 → <strong>Face ID 잠금 해제</strong>를 켜면 잠금 화면에서 얼굴로 먼저 잠금을 풉니다. 얼굴 정보는 기기 안에서만 확인되고 앱은 저장하지 않습니다. Face ID를 못 쓰는 상황이나 5회 연속 잘못 입력해 잠긴 동안에는 4자리 암호를 사용합니다.</p></div>
+    </details>
+    <details>
+      <summary><span class="q">Q</span><span>보조 암호가 뭔가요?</span></summary>
+      <div class="a"><p>설정에서 정한 다른 4자리 암호로 앱을 열면, 기본 메모 두 개만 들어 있는 평범한 화면이 보입니다. 원래 기록은 기본 암호로 열 때만 보입니다.</p></div>
+    </details>
+    <details>
+      <summary><span class="q">Q</span><span>앱을 지우면 기록이 어떻게 되나요?</span></summary>
+      <div class="a"><p>기기에 저장된 기록·일정·일기·지출·사진·계정 정보가 함께 삭제되고 되돌릴 수 없습니다. 필요하다면 <strong>먼저 백업</strong>해 주세요. 앱 안의 <strong>회원 탈퇴</strong>로도 같은 삭제를 할 수 있습니다.</p></div>
+    </details>
+    <details>
+      <summary><span class="q">Q</span><span>결제·구독·환불은 어떻게 하나요?</span></summary>
+      <div class="a">
+        <p>PRO 결제는 Apple의 App Store 인앱 결제로 처리됩니다. 구독 관리와 해지는 iPhone의 <strong>설정 → Apple 계정 → 구독</strong>(또는 <a href="https://apps.apple.com/account/subscriptions">apps.apple.com/account/subscriptions</a>)에서 할 수 있습니다. 결제 후 24시간 이내 등 환불 문의는 Apple 고객지원(<a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>)으로 해 주세요.</p>
+        <p>같은 Apple 계정이라면 새 기기에서 <strong>PRO 안내 → 구매 복원</strong>으로 구매를 되살릴 수 있습니다.</p>
+      </div>
+    </details>
+    <details>
+      <summary><span class="q">Q</span><span>PRO 가격과 포함된 기능은 무엇인가요?</span></summary>
+      <div class="a">
+        <ul>
+          <li>월 구독 2,900원 · 연 구독 19,000원 · 평생 소장 14,900원 (출시 첫날부터 유료 판매)</li>
+          <li>무료: 캘린더·기록·일정·일기·지출 기본 · 통합 검색 · 월간 요약 · 4자리 암호 · 화면 보호 · 로컬 백업·복원</li>
+          <li>월·연 구독: 보조 암호 · 클라우드 자동 백업(추후 오픈) · 클라우드 사진 백업</li>
+          <li>평생 소장: 보조 암호 · 평생 로컬 기능 확장 (클라우드 사진 백업은 월·연 구독 전용)</li>
+        </ul>
+        <p>클라우드 자동 백업은 아직 제공하지 않으며, 추후 업데이트로 열 예정입니다.</p>
+      </div>
+    </details>
+    <details>
+      <summary><span class="q">Q</span><span>사진은 어떻게 보관되나요?</span></summary>
+      <div class="a"><p>첨부한 사진은 기기 안의 앱 저장 공간에 보관됩니다. 긴 변 기준 최대 1080px JPEG로 압축해 저장하며, 캘린더의 <strong>사진</strong> 보기에서 3열로 모아 보고 라이트박스로 넘겨 볼 수 있습니다.</p></div>
+    </details>
+  </div>
+
+  <h2><span class="num">2</span>앱 정보</h2>
+  <ul>
+    <li>앱 이름: 무제 (MUJE)</li>
+    <li>개발자: 안나</li>
+    <li>지원 버전: iOS 16 이상 (iPhone)</li>
+    <li>개인정보처리방침: <a href="privacy.html">privacy.html</a></li>
+  </ul>
+
+  <hr>
+  <footer>
+    <b>「무제」</b> · 개발자 안나 · <a href="mailto:jellyfish202526@gmail.com">jellyfish202526@gmail.com</a><br>
+    © 2026 안나
+  </footer>
+</main>
+</body>
+</html>

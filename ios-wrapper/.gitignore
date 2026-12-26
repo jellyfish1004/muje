@@ -1,0 +1,10 @@
+# Capacitor iOS (저장소의 ios/ 폴더가 될 위치)
+App/build
+App/App/public
+App/App/capacitor.config.json
+App/App/config.xml
+App/output
+DerivedData
+xcuserdata
+node_modules
+.DS_Store

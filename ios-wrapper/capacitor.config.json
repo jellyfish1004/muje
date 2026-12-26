@@ -1,0 +1,19 @@
+{
+  "appId": "com.anna.muje",
+  "appName": "무제",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "ios": {
+    "backgroundColor": "#000000",
+    "contentInset": "never",
+    "scrollEnabled": true,
+    "zoomEnabled": false,
+    "allowsLinkPreview": false
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK"
+    }
+  }
+}

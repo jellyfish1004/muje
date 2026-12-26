@@ -1,0 +1,32 @@
+{
+  "name": "muje-ios",
+  "version": "2.0.0",
+  "private": true,
+  "description": "무제(MUJE) — 잠금 일기·캘린더·가계부 · Capacitor iOS 포장(로컬 번들 + 네이티브 다듬기 + StoreKit)",
+  "author": "안나",
+  "license": "UNLICENSED",
+  "scripts": {
+    "sync:www": "node scripts/sync-www.mjs",
+    "patch:ios": "node scripts/patch-ios.mjs",
+    "ios:add": "cap add ios",
+    "ios:sync": "cap sync ios",
+    "prepare:ios": "npm run sync:www && npm run ios:sync && npm run patch:ios"
+  },
+  "dependencies": {
+    "@aparajita/capacitor-biometric-auth": "^11.0.0",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/share": "^9.0.3",
+    "@capacitor/status-bar": "^9.0.3",
+    "@revenuecat/purchases-capacitor": "^15.5.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

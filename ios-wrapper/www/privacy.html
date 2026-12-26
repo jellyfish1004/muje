@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>개인정보처리방침 · 무제</title>
+<meta name="theme-color" content="#000000">
+<meta name="author" content="안나">
+<meta name="description" content="「무제」 개인정보처리방침">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<style>
+  :root{
+    --bg:#000000; --surface:#0D0D0D; --border:#262626;
+    --text:#FFFFFF; --muted:#9A9A9A; --faint:#666666;
+  }
+  *{box-sizing:border-box;}
+  html{background:#000; color-scheme:dark;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+    font-size:15px; line-height:1.75; -webkit-font-smoothing:antialiased;
+    word-break:keep-all; overflow-wrap:anywhere;
+  }
+  ::selection{background:#fff; color:#000;}
+  a{color:#fff;}
+  .wrap{max-width:720px; margin:0 auto; padding:56px 24px 80px;}
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand svg{width:28px; height:28px; display:block;}
+  .brand-name{font-size:15px; font-weight:700; letter-spacing:.34em;}
+  h1{font-size:28px; font-weight:800; letter-spacing:-.01em; margin:28px 0 6px;}
+  .meta{font-size:13px; color:var(--muted); margin:0 0 34px;}
+  .meta span{color:var(--faint); margin:0 8px;}
+  .summary{
+    background:var(--surface); border:1px solid var(--border); border-radius:16px;
+    padding:18px 20px; margin:0 0 40px; font-size:14.5px; line-height:1.8;
+  }
+  .summary b{font-weight:700;}
+  h2{font-size:17px; font-weight:700; margin:38px 0 10px; letter-spacing:-.01em;}
+  h2 .num{color:var(--faint); font-weight:600; margin-right:8px; font-variant-numeric:tabular-nums;}
+  p{margin:0 0 10px; color:#E6E6E6;}
+  ul{margin:0 0 10px; padding-left:18px; color:#E6E6E6;}
+  li{margin:0 0 6px;}
+  strong{color:#fff; font-weight:700;}
+  .muted{color:var(--muted);}
+  hr{border:0; border-top:1px solid var(--border); margin:44px 0 22px;}
+  footer{font-size:12.5px; color:var(--faint); line-height:1.8;}
+  footer b{color:var(--muted); font-weight:600;}
+  .note{font-size:12.5px; color:var(--faint); margin-top:6px;}
+  @media (max-width:480px){
+    .wrap{padding:40px 20px 64px;}
+    h1{font-size:24px;}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand">
+    <svg viewBox="0 0 48 48" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="9" y="6.5" width="30" height="35" rx="4.5"/>
+      <path d="M16.5 17.5h15M16.5 24.5h15M16.5 31.5h9"/>
+    </svg>
+    <span class="brand-name">무제</span>
+  </div>
+
+  <h1>개인정보처리방침</h1>
+  <p class="meta">시행일 2026-12-26<span>·</span>버전 2 (v2 · iOS App Store)<span>·</span>개발자 안나</p>
+
+  <div class="summary">
+    「무제」는 <b>계정 서버 없이 기기 안에서만 동작</b>하는 개인 기록 앱입니다.
+    기록·일정·일기·지출·사진은 모두 <b>사용자의 기기 안에만 저장</b>되며,
+    개발자는 그 내용을 보거나 수집·공유하지 않습니다. 광고와 분석(트래킹) 도구도 사용하지 않습니다.
+  </div>
+
+  <h2><span class="num">1</span>저장되는 정보</h2>
+  <p>사용자가 앱 안에서 직접 만든 아래 정보가 기기에 저장됩니다.</p>
+  <ul>
+    <li>기록, 일정, 일기, 지출 내역</li>
+    <li>사용자가 첨부한 사진</li>
+    <li>아이디와 암호·4자리 숫자의 솔트 해시 값, 앱 설정값(화면 보호 시간, 생체 인증 사용 여부, 구매 확인 값 등)</li>
+  </ul>
+  <p class="muted">암호와 4자리 숫자는 원문이 아닌 SHA-256 솔트 해시로만 저장되며, 원문은 어디에도 남지 않습니다.</p>
+
+  <h2><span class="num">2</span>저장 위치와 전송 여부</h2>
+  <p>모든 데이터는 <strong>이 기기의 앱 저장 공간</strong>에만 저장됩니다.
+  외부 서버로 전송하거나 수집하지 않으며, 회원가입·로그인도 기기 안에서만 처리됩니다.
+  앱은 오프라인에서도 동작합니다.</p>
+
+  <h2><span class="num">3</span>Face ID · 생체 인증</h2>
+  <p>설정에서 <strong>Face ID 잠금 해제</strong>를 켜면 iOS가 기기 안에서 얼굴을 확인합니다.
+  앱은 얼굴 정보(생체 데이터)를 받거나 저장하지 않으며, iOS가 돌려주는 ‘확인됨/확인되지 않음’ 결과만 사용합니다.
+  생체 인증을 쓰지 않거나 실패하면 4자리 암호로 잠금을 풉니다.</p>
+
+  <h2><span class="num">4</span>수집·이용 및 제3자 제공</h2>
+  <p>개발자는 <strong>수집하거나 공유하는 데이터가 없습니다.</strong> 광고·분석(트래킹) 도구를 사용하지 않으며,
+  어떤 제3자에게도 정보를 제공하지 않습니다.</p>
+
+  <h2><span class="num">5</span>사진과 첨부 파일</h2>
+  <p>사용자가 기록·일기 등에 사진을 첨부하면 그 사진은 기기 안의 앱 저장 공간에만 보관되며,
+  사용자가 사진 모아보기 화면에서 직접 확인하고 삭제할 수 있습니다. 사진은 외부로 전송되지 않습니다.</p>
+
+  <h2><span class="num">6</span>백업과 내보내기</h2>
+  <p>전체 백업·텍스트 백업·CSV 내보내기로 만든 파일은 <strong>사용자가 선택한 위치(파일 앱, 공유 대상 등)에 저장되고 사용자가 직접 관리</strong>합니다.
+  백업 파일에는 사진이 포함될 수 있으므로 사용자가 안전한 곳에 보관해 주세요. 앱은 백업 파일을 자동으로 외부로 보내지 않습니다.</p>
+
+  <h2><span class="num">7</span>App Store 인앱 결제</h2>
+  <p>PRO(월 구독·연 구독·평생 소장) 결제는 <strong>Apple의 App Store 인앱 결제</strong>로 처리됩니다.
+  개발자는 결제 수단 정보(카드 번호 등)를 받지 않으며, 구매 여부를 확인한 뒤 앱 안에 그 결과만 저장합니다.
+  결제·환불·구독 관리는 Apple 계정의 구독 설정에서 할 수 있습니다.</p>
+
+  <h2><span class="num">8</span>클라우드 백업 (예정)</h2>
+  <p>클라우드 자동 백업은 <strong>아직 제공하지 않습니다.</strong> 추후 PRO 기능으로 제공하게 되면
+  이 방침을 개정하고 시행 전에 앱 안에서 먼저 안내합니다. 그 전까지는 어떤 기록도 개발자의 서버로 보내지 않습니다.</p>
+
+  <h2><span class="num">9</span>삭제</h2>
+  <p>회원 탈퇴를 하거나 기기에서 앱을 삭제하면, 기기에 저장된 기록·일정·일기·지출·사진·계정 정보가 <strong>즉시 삭제</strong>되며 되돌릴 수 없습니다.
+  사용자가 직접 내보낸 백업 파일은 사용자가 보관하고 있는 한 남아 있으므로 필요 없다면 함께 삭제해 주세요.</p>
+
+  <h2><span class="num">10</span>아동의 개인정보</h2>
+  <p>「무제」는 아동으로부터 개인정보를 수집하지 않으며, 어떤 사용자 정보도 서버로 수집하지 않습니다.</p>
+
+  <h2><span class="num">11</span>방침의 변경</h2>
+  <p>추후 클라우드 백업 등 서버나 제3자 서비스가 관여하는 기능을 도입하는 경우,
+  이 방침을 개정하고 <strong>시행 전 앱 안에서 먼저 안내(사전 고지)</strong>합니다.
+  변경된 방침은 이 페이지에 시행일과 함께 게시됩니다.</p>
+
+  <h2><span class="num">12</span>문의</h2>
+  <p>개인정보처리방침에 관한 문의는 아래 이메일로 보내 주세요.</p>
+  <p>개발자 안나 · 이메일 <a href="mailto:jellyfish202526@gmail.com">jellyfish202526@gmail.com</a></p>
+
+  <hr>
+  <footer>
+    <b>「무제」</b> · 개발자 안나<br>
+    시행일 2026-12-26 · © 2026 안나
+  </footer>
+</main>
+</body>
+</html>

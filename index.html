@@ -12,7 +12,7 @@
 <meta name="application-name" content="무제">
 <meta name="author" content="안나">
 <meta name="format-detection" content="telephone=no">
-<meta name="description" content="무제">
+<meta name="description" content="무제 — 잠금 일기·캘린더·가계부">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=2">
 <style>
@@ -367,6 +367,60 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;}
 .toast{position:fixed; left:50%; bottom:calc(140px + env(safe-area-inset-bottom)); transform:translate(-50%, 10px); z-index:3000; background:#F2F2F2; color:#000; font-size:13px; font-weight:600; padding:10px 16px; border-radius:999px; opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; max-width:calc(100vw - 40px); text-align:center; box-shadow:0 8px 24px rgba(0,0,0,.5);}
 .toast.show{opacity:1; transform:translate(-50%, 0);}
 
+
+/* ---------- v2: 통합 검색 · 월간 요약 · 생체 인증 · 클라우드 백업 · PRO ---------- */
+mark.hl{background:#fff; color:#000; border-radius:3px; padding:0 2px; font-weight:700;}
+.hdr-actions{display:flex; align-items:center; gap:6px;}
+.lock-btn.icon-only{padding:8px 11px;}
+.lock-btn.icon-only .ic svg{width:15px; height:15px;}
+.search-back{width:40px; height:44px; flex:none; border-radius:13px;}
+.search-back svg{width:18px; height:18px;}
+.g-count{font-size:12px; color:#7A7A7A; margin:0 4px 6px; letter-spacing:.02em;}
+.sr-group{font-size:12px; color:#7A7A7A; letter-spacing:.06em; margin:18px 4px 8px; display:flex; align-items:baseline; gap:6px;}
+.sr-group:first-child{margin-top:4px;}
+.sr-group b{color:#fff; font-weight:600; letter-spacing:.02em;}
+.clamp-3{display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;}
+.sr-empty-tip{font-size:12.5px; color:#6E6E6E; line-height:1.65; text-align:center; margin:6px 0 0;}
+.bio-btn{display:inline-flex; align-items:center; gap:7px; margin-top:16px; padding:10px 18px; border-radius:999px; border:1px solid #3A3A3A; background:#0D0D0D; color:#fff; font-size:13.5px; font-weight:600;}
+.bio-btn:active{background:#1A1A1A;}
+.bio-btn .ic svg{width:16px; height:16px;}
+.switch{position:relative; width:46px; height:28px; border-radius:999px; background:#1A1A1A; border:1px solid #333; flex:none; transition:background .15s, border-color .15s;}
+.switch i{position:absolute; top:2px; left:2px; width:22px; height:22px; border-radius:50%; background:#8A8A8A; transition:transform .15s, background .15s;}
+.switch.on{background:#fff; border-color:#fff;}
+.switch.on i{transform:translateX(18px); background:#000;}
+.switch.dim{opacity:.42;}
+.srow + .group-note{border-top:0;}
+.cloud-card{background:var(--surface); border:1px solid #1E1E1E; border-radius:16px; padding:16px;}
+.cloud-title{font-size:14.5px; font-weight:600; display:flex; align-items:baseline; flex-wrap:wrap; gap:6px;}
+.cloud-soon{font-size:11px; font-weight:500; color:#9A9A9A;}
+.cloud-desc{font-size:12.5px; color:#8A8A8A; line-height:1.65; margin:7px 0 12px;}
+.sum-total{font-size:34px; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; line-height:1.15;}
+.sum-total .won{font-size:16px; font-weight:500; color:#9A9A9A; margin-left:3px; letter-spacing:0;}
+.sum-delta{display:inline-flex; align-items:center; gap:6px; margin-top:10px; font-size:12.5px; color:#C9C9C9; border:1px solid #2A2A2A; border-radius:999px; padding:5px 11px; background:#0A0A0A; line-height:1.45;}
+.sum-delta.off{color:#7A7A7A;}
+.sum-delta .tri{font-size:9px; color:#fff;}
+.sum-hero .sum-top{margin-top:16px; padding-top:14px; border-top:1px solid #1B1B1B;}
+.summary .cat-val{width:auto; min-width:98px;}
+.summary .cat-bars.flat{margin-top:0; padding-top:0; border-top:0;}
+.stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:6px;}
+.stat-cell{background:var(--surface); border:1px solid #1E1E1E; border-radius:14px; padding:12px 4px 11px; text-align:center;}
+.stat-num{font-size:19px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.2;}
+.stat-lbl{font-size:11px; color:#7A7A7A; margin-top:3px;}
+.tag-row.wrap-top .tag{font-size:12px; padding:4px 10px;}
+.tag em{font-style:normal; color:#6E6E6E; margin-left:4px; font-size:10.5px;}
+.top-row{display:flex; align-items:center; justify-content:space-between; width:100%; gap:10px; padding:12px 14px; border-bottom:1px solid #191919; font-size:13.5px; text-align:left;}
+.top-row:last-child{border-bottom:0;}
+.top-row:active{background:#121212;}
+.top-row .tr-l{min-width:0; display:flex; align-items:center; gap:8px;}
+.top-row .tr-no{flex:none; width:14px; font-size:11px; color:#666; font-variant-numeric:tabular-nums;}
+.top-row .tr-name{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.top-row .tr-amt{flex:none; font-weight:600; font-variant-numeric:tabular-nums;}
+button.plan-row{width:100%; text-align:left;}
+button.plan-row:disabled{opacity:.68; cursor:default;}
+button.plan-row:active{background:#181818;}
+.pro-legal{font-size:11px; color:#5E5E5E; line-height:1.65; margin:12px 0 0; text-align:center;}
+.pro-legal a{color:#9A9A9A; text-decoration:underline;}
+
 /* desktop */
 @media (min-width: 560px){
   #screen-app{border-left:1px solid #151515; border-right:1px solid #151515;}
@@ -458,6 +512,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;}
   <div class="lock-inner">
     <div class="app-icon lg" id="lock-icon" aria-hidden="true"></div>
     <div class="lock-title">무제</div>
+    <button type="button" class="bio-btn hidden" id="btn-bio" aria-label="Face ID로 열기"><span class="ic" id="bio-ic"></span><span id="bio-txt">Face ID로 열기</span></button>
     <div class="pin-dots" id="pin-dots"><i></i><i></i><i></i><i></i></div>
     <div class="pin-msg" id="pin-msg" aria-live="polite"></div>
     <div class="keypad" id="keypad"></div>
@@ -473,7 +528,10 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;}
 <section id="screen-app" class="screen hidden">
   <header class="app-header">
     <div class="brand">무제</div>
-    <button class="lock-btn" type="button" data-act="lock" aria-label="잠금">잠금</button>
+    <div class="hdr-actions">
+      <button class="lock-btn icon-only" type="button" data-act="open-search" aria-label="통합 검색"><span class="ic" data-ic="search"></span></button>
+      <button class="lock-btn" type="button" data-act="lock" aria-label="잠금">잠금</button>
+    </div>
   </header>
   <main id="tab-content" class="tab-content"></main>
   <nav class="tabbar" id="tabbar" aria-label="탭">
@@ -544,7 +602,8 @@ var ICON_PATHS = {
   backspace: '<path d="M8.6 6.5h9.9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8.6L3.5 12z"/><path d="M11.6 9.6l4.8 4.8M16.4 9.6l-4.8 4.8"/>',
   trash: '<path d="M5 7h14M9.5 7V5h5v2M7 7l.7 12h8.6L17 7"/><path d="M10 10.5v5.5M14 10.5v5.5"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-  copy: '<rect x="8.5" y="8.5" width="10.5" height="11.5" rx="2"/><path d="M5.5 15.5V6a2 2 0 0 1 2-2h7.5"/>'
+  copy: '<rect x="8.5" y="8.5" width="10.5" height="11.5" rx="2"/><path d="M5.5 15.5V6a2 2 0 0 1 2-2h7.5"/>',
+  faceid: '<path d="M4.5 8.6V6.6a2.1 2.1 0 0 1 2.1-2.1h2"/><path d="M19.5 8.6V6.6a2.1 2.1 0 0 0-2.1-2.1h-2"/><path d="M4.5 15.4v2a2.1 2.1 0 0 0 2.1 2.1h2"/><path d="M19.5 15.4v2a2.1 2.1 0 0 1-2.1 2.1h-2"/><path d="M8.9 9.3v2.4M15.1 9.3v2.4"/><path d="M8.8 15.1c.9 1.3 2 1.9 3.2 1.9s2.3-.6 3.2-1.9"/>'
 };
 function ic(name) {
   var vb = name === 'doc' ? '0 0 48 48' : '0 0 24 24';
@@ -866,6 +925,507 @@ function pickPhotos(cb) {
 }
 
 /* ============================================================
+   v2 · 생체 인증 브리지 (iOS Capacitor 전용 · 웹에서는 동작하지 않음)
+   ------------------------------------------------------------
+   · 웹(github.io)에서는 window.MujeBiometric 도, Capacitor 도 없으므로 항상 false.
+   · iOS 래퍼(www/muje-native.js)는 Capacitor.isNativePlatform() 일 때만
+     window.MujeBiometric = { isAvailable(), verify(reason) } 를 정의한다.
+   · 브리지가 없어도 @aparajita/capacitor-biometric-auth(BiometricAuth) 플러그인이
+     있으면 Capacitor.Plugins 에서 직접 연결한다.
+   · 어떤 경우에도 웹에서 생체 인증을 흉내 내지 않는다.
+   ============================================================ */
+var Bio = (function () {
+  function cap() { return window.Capacitor || null; }
+  function isNative() {
+    var C = cap();
+    try { return !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform()); } catch (e) { return false; }
+  }
+  function adapter() {
+    if (window.MujeBiometric && typeof window.MujeBiometric.isAvailable === 'function' && typeof window.MujeBiometric.verify === 'function') {
+      return window.MujeBiometric;
+    }
+    if (!isNative()) return null;
+    var P = (cap() && cap().Plugins) || {};
+    var BA = P.BiometricAuth;
+    if (BA && typeof BA.checkBiometry === 'function' && typeof BA.authenticate === 'function') {
+      return {
+        isAvailable: function () {
+          return BA.checkBiometry().then(function (r) { return !!(r && r.isAvailable); }).catch(function () { return false; });
+        },
+        verify: function (reason) {
+          return BA.authenticate({
+            reason: reason || '무제 잠금 해제',
+            cancelTitle: '암호 입력',
+            allowDeviceCredential: false,
+            iosFallbackTitle: '암호 입력',
+            androidTitle: '무제',
+            androidSubtitle: '본인 확인 후 잠금을 해제합니다',
+            androidConfirmationRequired: false
+          }).then(function () { return { ok: true }; })
+            .catch(function (err) { return { ok: false, code: (err && err.code) || '', message: (err && err.message) || '' }; });
+        }
+      };
+    }
+    return null;
+  }
+  function available() {
+    var a = adapter();
+    if (!a) return Promise.resolve(false);
+    try { return Promise.resolve(a.isAvailable()).then(function (v) { return !!v; }).catch(function () { return false; }); }
+    catch (e) { return Promise.resolve(false); }
+  }
+  function verify(reason) {
+    var a = adapter();
+    if (!a) return Promise.resolve({ ok: false, code: 'unavailable', message: '' });
+    try {
+      return Promise.resolve(a.verify(reason)).then(function (r) {
+        return { ok: !!(r && r.ok), code: (r && r.code) || '', message: (r && r.message) || '' };
+      }).catch(function (err) { return { ok: false, code: 'error', message: String((err && err.message) || err || '') }; });
+    } catch (err) { return Promise.resolve({ ok: false, code: 'error', message: String((err && err.message) || err || '') }); }
+  }
+  return { isNative: isNative, adapter: adapter, available: available, verify: verify };
+})();
+
+/* ============================================================
+   v2 · App Store 인앱 결제 브리지 (iOS Capacitor 전용 · 웹에서는 동작하지 않음)
+   ------------------------------------------------------------
+   · iOS 래퍼(muje-native.js)가 StoreKit(RevenueCat)을 연결하면 window.MujeStore 를 정의한다.
+   · 웹에서는 이 객체가 없으므로 구매 버튼이 열리지 않고 가격 안내만 보여 준다.
+   ============================================================ */
+var PRO_PLANS = [
+  { id: 'com.anna.muje.pro.monthly', key: 'monthly', name: '월 구독', price: '2,900원', per: '매월 결제' },
+  { id: 'com.anna.muje.pro.yearly', key: 'yearly', name: '연 구독', price: '19,000원', per: '연 1회 결제' },
+  { id: 'com.anna.muje.pro.lifetime', key: 'lifetime', name: '평생 소장', price: '14,900원', per: '1회 결제' }
+];
+var Store = (function () {
+  function bridge() {
+    if (window.MujeStore && typeof window.MujeStore.purchase === 'function') return window.MujeStore;
+    return null;
+  }
+  function available() { return !!bridge(); }
+  function purchase(productId) {
+    var b = bridge();
+    if (!b) return Promise.resolve({ ok: false, code: 'unavailable' });
+    try {
+      return Promise.resolve(b.purchase(productId)).then(function (r) { return r || { ok: false }; })
+        .catch(function (e) { return { ok: false, code: 'error', message: String((e && e.message) || e) }; });
+    } catch (e) { return Promise.resolve({ ok: false, code: 'error' }); }
+  }
+  function restore() {
+    var b = bridge();
+    if (!b || typeof b.restore !== 'function') return Promise.resolve({ ok: false, code: 'unavailable' });
+    try {
+      return Promise.resolve(b.restore()).then(function (r) { return r || { ok: false }; })
+        .catch(function (e) { return { ok: false, code: 'error', message: String((e && e.message) || e) }; });
+    } catch (e) { return Promise.resolve({ ok: false, code: 'error' }); }
+  }
+  return { available: available, purchase: purchase, restore: restore };
+})();
+
+/* ============================================================
+   v2 · 통합 검색 (로컬 JS만 사용 · 오프라인)
+   ============================================================ */
+var GCATS = [['all', '전체'], ['note', '기록'], ['event', '일정'], ['diary', '일기'], ['expense', '지출']];
+function reEsc(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function gTokens(q) {
+  return String(q || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+}
+function matchTokens(hay, tokens) {
+  var h = String(hay || '').toLowerCase();
+  for (var i = 0; i < tokens.length; i++) { if (h.indexOf(tokens[i]) === -1) return false; }
+  return true;
+}
+function hlHTML(text, tokens) {
+  var s = String(text == null ? '' : text);
+  if (!tokens.length || !s) return esc(s);
+  var re = new RegExp('(' + tokens.slice().sort(function (a, b) { return b.length - a.length; }).map(reEsc).join('|') + ')', 'gi');
+  return s.split(re).map(function (part, i) {
+    return (i % 2 === 1) ? '<mark class="hl">' + esc(part) + '</mark>' : esc(part);
+  }).join('');
+}
+function searchRecords(q, cat) {
+  var tokens = gTokens(q), out = [];
+  if (!session || !tokens.length) return out;
+  cat = cat || 'all';
+  if (cat === 'all' || cat === 'note') {
+    session.data.notes.forEach(function (n) {
+      var hay = (n.title || '') + ' ' + (n.body || '') + ' ' + (n.tags || []).join(' ');
+      if (matchTokens(hay, tokens)) out.push({ kind: 'note', item: n, date: noteDate(n), ts: n.createdAt || 0 });
+    });
+  }
+  if (cat === 'all' || cat === 'event') {
+    session.data.events.forEach(function (e) {
+      var hay = (e.title || '') + ' ' + (e.memo || '');
+      if (matchTokens(hay, tokens)) out.push({ kind: 'event', item: e, date: e.date || '', ts: e.createdAt || 0 });
+    });
+  }
+  if (cat === 'all' || cat === 'diary') {
+    session.data.diaries.forEach(function (d) {
+      var hay = (d.body || '') + ' ' + (d.mood || '');
+      if (matchTokens(hay, tokens)) out.push({ kind: 'diary', item: d, date: d.date || '', ts: d.createdAt || 0 });
+    });
+  }
+  if (cat === 'all' || cat === 'expense') {
+    session.data.expenses.forEach(function (x) {
+      var isIn = x.type === 'income';
+      var hay = (x.memo || '') + ' ' + (x.category || '') + ' ' + (isIn ? '수입' : '지출') + ' ' + String(Number(x.amount) || 0);
+      if (matchTokens(hay, tokens)) out.push({ kind: 'expense', item: x, date: x.date || '', ts: x.createdAt || 0 });
+    });
+  }
+  out.sort(function (a, b) { return (b.date || '').localeCompare(a.date || '') || (b.ts - a.ts); });
+  return out;
+}
+function searchCardHTML(r, tokens) {
+  var it = r.item, kind = r.kind, badge = '', title = '', sub = '', meta = '', metaClass = '', foot = [];
+  if (kind === 'note') {
+    badge = '기록'; title = it.title || '제목 없음'; sub = it.body || '';
+    if (!session.decoy) (it.tags || []).forEach(function (t) { foot.push('#' + t); });
+  } else if (kind === 'event') {
+    badge = '일정'; title = it.title || '제목 없음'; sub = it.memo || ''; meta = it.time || '종일';
+    if (it.repeat && it.repeat !== 'none') foot.push(repeatLabel(it.repeat) + ' 반복');
+  } else if (kind === 'diary') {
+    badge = '일기'; title = it.mood || '일기'; sub = it.body || '';
+  } else {
+    var isIn = it.type === 'income';
+    badge = isIn ? '수입' : '지출'; title = it.memo || (isIn ? '수입' : (it.category || '내역'));
+    meta = (isIn ? '+' : '−') + won(it.amount); metaClass = ' amount';
+    if (!isIn) foot.push(it.category || '기타');
+    if (it.repeat && it.repeat !== 'none') foot.push(repeatLabel(it.repeat) + ' 반복');
+  }
+  return '<article class="card u-card" data-act="open-' + kind + '" data-id="' + esc(it.id) + '">' +
+    '<div class="u-top">' +
+      '<span class="type-badge">' + badge + '</span>' +
+      '<span class="u-title">' + hlHTML(title, tokens) + '</span>' +
+      (meta ? '<span class="u-meta' + metaClass + '">' + hlHTML(meta, tokens) + '</span>' : '') +
+    '</div>' +
+    (sub ? '<p class="u-sub clamp-3">' + hlHTML(sub, tokens) + '</p>' : '') +
+    '<div class="u-foot"><span>' + esc(fmtDateKo(r.date)) + '</span>' + foot.map(function (t) { return '<span>' + hlHTML(t, tokens) + '</span>'; }).join('') + '</div>' +
+    thumbsHTML(it, kind) +
+  '</article>';
+}
+function searchResultsHTML() {
+  var tokens = gTokens(ui.gq);
+  var q = ui.gq.trim();
+  var cat = ui.gcat || 'all';
+  if (!q) {
+    return '<div class="empty"><span class="empty-ic">' + ic('search') + '</span><span>기록·일정·일기·지출을<br>한 번에 검색합니다</span></div>' +
+      '<p class="sr-empty-tip">날짜가 기억나지 않아도 괜찮아요.<br>단어 하나면 이 기기에 저장된 모든 기록에서 찾아요.</p>';
+  }
+  var rows = searchRecords(q, cat);
+  if (!rows.length) {
+    return '<div class="empty"><span class="empty-ic">' + ic('search') + '</span><span>‘' + esc(q) + '’ 검색 결과가 없습니다</span></div>';
+  }
+  var groups = [['note', '기록'], ['event', '일정'], ['diary', '일기'], ['expense', '지출']];
+  var html = '<div class="g-count">총 ' + rows.length + '건</div>';
+  groups.forEach(function (g) {
+    var list = rows.filter(function (r) { return r.kind === g[0]; });
+    if (!list.length) return;
+    html += '<div class="sr-group"><b>' + g[1] + '</b>' + list.length + '건</div>' + list.map(function (r) { return searchCardHTML(r, tokens); }).join('');
+  });
+  return html;
+}
+function gChipsHTML() {
+  var counts = { all: 0, note: 0, event: 0, diary: 0, expense: 0 };
+  var tokens = gTokens(ui.gq);
+  if (tokens.length) {
+    var all = searchRecords(ui.gq, 'all');
+    counts.all = all.length;
+    all.forEach(function (r) { counts[r.kind]++; });
+  }
+  return GCATS.map(function (c) {
+    return '<button class="chip' + ((ui.gcat || 'all') === c[0] ? ' active' : '') + '" type="button" data-act="gcat" data-gcat="' + c[0] + '">' + c[1] + (tokens.length ? ' ' + counts[c[0]] : '') + '</button>';
+  }).join('');
+}
+function refreshSearch() {
+  var ch = $('#g-chips'); if (ch) ch.innerHTML = gChipsHTML();
+  var el = $('#g-results'); if (el) el.innerHTML = searchResultsHTML();
+}
+function renderSearch(c) {
+  c.innerHTML =
+    '<section class="panel">' +
+      '<div class="search-row" style="align-items:center">' +
+        '<button class="icon-btn search-back" type="button" data-act="search-back" aria-label="뒤로">' + ic('back') + '</button>' +
+        '<div class="search-box"><span class="ic">' + ic('search') + '</span><input id="g-search" type="search" placeholder="기록·일정·일기·지출 검색" value="' + esc(ui.gq) + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="통합 검색"></div>' +
+      '</div>' +
+      '<div class="chip-scroll" id="g-chips">' + gChipsHTML() + '</div>' +
+      '<div id="g-results">' + searchResultsHTML() + '</div>' +
+    '</section>';
+  var inp = $('#g-search');
+  if (inp) { try { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) { /* ignore */ } }
+}
+function openSearch() {
+  if (!session) return;
+  if (currentTab !== 'search') ui.searchPrev = currentTab;
+  currentTab = 'search';
+  renderTab();
+  try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+}
+function closeSearch() {
+  currentTab = (ui.searchPrev && ui.searchPrev !== 'search') ? ui.searchPrev : 'calendar';
+  renderTab();
+}
+
+/* ============================================================
+   v2 · 월간 요약 (기기 안 기록만으로 계산)
+   ============================================================ */
+function monthStats(y, m) {
+  var mk = y + '-' + pad2(m + 1);
+  var exps = monthOccurrences(session.data.expenses, y, m);
+  var income = 0, spend = 0;
+  var catTotals = CATS.map(function (cat) { return { cat: cat, total: 0 }; });
+  var byCat = {};
+  catTotals.forEach(function (c) { byCat[c.cat] = c; });
+  exps.forEach(function (o) {
+    var x = o.item, amt = Number(x.amount) || 0;
+    if (x.type === 'income') { income += amt; return; }
+    spend += amt;
+    var c = byCat[x.category || '기타'] || byCat['기타'];
+    if (c) c.total += amt;
+  });
+  var evCount = monthOccurrences(session.data.events, y, m).length;
+  var dyCount = session.data.diaries.filter(function (d) { return String(d.date || '').indexOf(mk) === 0; }).length;
+  var noList = session.data.notes.filter(function (n) { return noteDate(n).indexOf(mk) === 0; });
+  var exList = exps.filter(function (o) { return o.item.type !== 'income'; });
+  var tagMap = {};
+  noList.forEach(function (n) { (n.tags || []).forEach(function (t) { tagMap[t] = (tagMap[t] || 0) + 1; }); });
+  var topTags = Object.keys(tagMap).map(function (t) { return { tag: t, count: tagMap[t] }; })
+    .sort(function (a, b) { return (b.count - a.count) || a.tag.localeCompare(b.tag); }).slice(0, 6);
+  var topExp = exList.slice().sort(function (a, b) {
+    return (Number(b.item.amount) || 0) - (Number(a.item.amount) || 0) || (b.date || '').localeCompare(a.date || '');
+  }).slice(0, 3);
+  return {
+    y: y, m: m, income: income, spend: spend, balance: income - spend,
+    catTotals: catTotals, exps: exps,
+    counts: { note: noList.length, event: evCount, diary: dyCount, expense: exList.length, income: exps.length - exList.length },
+    topTags: topTags, topExp: topExp
+  };
+}
+function summaryHTML() {
+  var y = ui.calY, m = ui.calM;
+  var now = monthStats(y, m);
+  var py = m === 0 ? y - 1 : y, pm = m === 0 ? 11 : m - 1;
+  var prev = monthStats(py, pm);
+  var diff = now.spend - prev.spend;
+  var deltaHTML;
+  if (prev.spend === 0 && now.spend === 0) {
+    deltaHTML = '<span class="sum-delta off">지난달과 이번 달 모두 지출이 없습니다</span>';
+  } else if (prev.spend === 0) {
+    deltaHTML = '<span class="sum-delta"><span class="tri">▲</span>지난달에는 지출이 없었어요</span>';
+  } else if (diff === 0) {
+    deltaHTML = '<span class="sum-delta off">지난달과 같은 금액을 썼습니다 · ' + won(prev.spend) + '</span>';
+  } else {
+    var pct = Math.round(Math.abs(diff) / prev.spend * 100);
+    deltaHTML = '<span class="sum-delta"><span class="tri">' + (diff > 0 ? '▲' : '▼') + '</span>지난달보다 ' + num(Math.abs(diff)) + '원 ' + (diff > 0 ? '많이' : '적게') + ' · ' + pct + '%<span style="color:#5E5E5E">· 지난달 ' + won(prev.spend) + '</span></span>';
+  }
+  var totalCat = now.catTotals.reduce(function (s, c) { return s + c.total; }, 0);
+  var sortedCat = now.catTotals.slice().sort(function (a, b) { return b.total - a.total; });
+  var maxCat = 1; sortedCat.forEach(function (c) { if (c.total > maxCat) maxCat = c.total; });
+  var shades = ['#FFFFFF', '#C9C9C9', '#969696', '#666666', '#404040'];
+  var bars = '';
+  if (totalCat === 0) {
+    bars = '<p class="pro-note" style="margin:0">이 달의 지출 내역이 없습니다</p>';
+  } else {
+    bars = sortedCat.map(function (c, i) {
+      var pct = c.total > 0 ? Math.max(4, Math.round(c.total / maxCat * 100)) : 0;
+      var share = Math.round(c.total / totalCat * 100);
+      return '<div class="cat-row">' +
+        '<span class="cat-name">' + esc(c.cat) + '</span>' +
+        '<span class="cat-track"><span class="cat-fill" style="width:' + pct + '%;background:' + shades[i] + '"></span></span>' +
+        '<span class="cat-val">' + (c.total ? won(c.total) + ' · ' + share + '%' : '−') + '</span>' +
+      '</div>';
+    }).join('');
+  }
+  var tagsBlock = now.topTags.length
+    ? '<div class="tag-row wrap-top" style="margin-top:0">' + now.topTags.map(function (t) { return '<span class="tag">#' + esc(t.tag) + '<em>' + t.count + '</em></span>'; }).join('') + '</div>'
+    : '<p class="pro-note" style="margin:0">이 달에 태그를 단 기록이 없습니다</p>';
+  var topBlock = now.topExp.length
+    ? '<div class="group">' + now.topExp.map(function (o, i) {
+        return '<button class="top-row" type="button" data-act="open-expense" data-id="' + esc(o.item.id) + '">' +
+          '<span class="tr-l"><span class="tr-no">' + (i + 1) + '</span><span class="tr-name">' + esc(o.item.memo || o.item.category || '지출') + '</span></span>' +
+          '<span class="tr-amt">' + won(o.item.amount) + '</span></button>';
+      }).join('') + '</div>'
+    : '<p class="pro-note" style="margin:0">이 달의 지출 내역이 없습니다</p>';
+  return '' +
+    '<div class="summary sum-hero">' +
+      '<div class="sum-label">이번 달 지출</div>' +
+      '<div class="sum-total">' + num(now.spend) + '<span class="won">원</span></div>' +
+      '<div>' + deltaHTML + '</div>' +
+      '<div class="sum-top">' +
+        '<div><div class="sum-label">수입</div><div class="sum-val">' + num(now.income) + '<span class="unit">원</span></div></div>' +
+        '<div><div class="sum-label">지출</div><div class="sum-val">' + num(now.spend) + '<span class="unit">원</span></div></div>' +
+        '<div><div class="sum-label">잔액</div><div class="sum-val big">' + (now.balance < 0 ? '−' : '') + num(Math.abs(now.balance)) + '<span class="unit">원</span></div></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="sec-label">분류별 지출</div>' +
+    '<div class="summary"><div class="cat-bars flat">' + bars + '</div></div>' +
+    '<div class="sec-label">기록 현황</div>' +
+    '<div class="stat-grid">' +
+      '<div class="stat-cell"><div class="stat-num">' + now.counts.note + '</div><div class="stat-lbl">기록</div></div>' +
+      '<div class="stat-cell"><div class="stat-num">' + now.counts.event + '</div><div class="stat-lbl">일정</div></div>' +
+      '<div class="stat-cell"><div class="stat-num">' + now.counts.diary + '</div><div class="stat-lbl">일기</div></div>' +
+      '<div class="stat-cell"><div class="stat-num">' + now.counts.expense + '</div><div class="stat-lbl">지출</div></div>' +
+    '</div>' +
+    '<div class="sec-label">자주 쓴 태그</div>' + tagsBlock +
+    '<div class="sec-label">큰 지출</div>' + topBlock;
+}
+
+/* ============================================================
+   v2 · Face ID 잠금 해제 · 클라우드 백업 안내
+   ============================================================ */
+function bioNoteHTML() {
+  if (bioInfo.native) {
+    return bioInfo.usable
+      ? 'Face ID로 잠금을 빠르게 풀 수 있습니다 · 4자리 암호는 그대로 남아 있어요'
+      : '이 기기에서는 Face ID를 사용할 수 없어 4자리 암호를 사용합니다';
+  }
+  return 'iOS 앱에서 Face ID 사용 가능 · 웹에서는 4자리 암호 사용';
+}
+function refreshBioInfo() {
+  var nativeLike = Bio.isNative() || !!Bio.adapter();
+  bioInfo.native = nativeLike;
+  if (!nativeLike) { bioInfo.checked = true; bioInfo.usable = false; return; }
+  if (bioChecking) return;
+  bioChecking = true;
+  Bio.available().then(function (ok) {
+    bioInfo.checked = true; bioInfo.usable = !!ok; bioChecking = false;
+    if (session && currentTab === 'settings') renderTab();
+  });
+}
+function openBioGuideSheet() {
+  var html = '<div class="doc">' +
+    '<p>Face ID 잠금 해제는 <b>iOS 앱</b>에서만 동작합니다.<br>웹 브라우저에서는 4자리 암호로 잠금을 풉니다.</p>' +
+    '<h3>iOS 앱에서</h3>' +
+    '<p>설정에서 <b>Face ID 잠금 해제</b>를 켜면 잠금 화면에서 얼굴로 먼저 잠금을 풀고, Face ID를 쓸 수 없거나 취소하면 4자리 암호로 풀 수 있습니다.</p>' +
+    '<h3>이렇게 동작해요</h3>' +
+    '<ul>' +
+      '<li>얼굴 정보는 기기 안에서만 확인하며, 앱은 얼굴 데이터를 받거나 저장하지 않습니다.</li>' +
+      '<li>Face ID는 <b>기본 계정</b>의 잠금만 풉니다. 보조 암호는 4자리 암호로만 열 수 있습니다.</li>' +
+      '<li>5회 연속 잘못 입력해 잠긴 동안에는 Face ID 버튼이 나타나지 않습니다.</li>' +
+    '</ul>' +
+  '</div>' +
+  '<div class="sheet-actions single"><button class="btn-ghost" type="button" data-sheet-close>확인</button></div>';
+  openSheet('Face ID 잠금 해제', html);
+}
+function toggleBiometric() {
+  if (!session || session.decoy) return;
+  if (!bioInfo.native) { openBioGuideSheet(); return; }
+  Bio.available().then(function (ok) {
+    if (!session) return;
+    if (!ok) {
+      bioInfo.usable = false; bioInfo.checked = true;
+      toast('Face ID를 사용할 수 없어 4자리 암호를 사용합니다');
+      if (currentTab === 'settings') renderTab();
+      return;
+    }
+    bioInfo.usable = true; bioInfo.checked = true;
+    var on = !session.settings.biometric;
+    session.settings.biometric = on;
+    writeData(session.uid, 'settings', session.settings);
+    renderTab();
+    toast(on ? 'Face ID 잠금 해제를 켰습니다' : 'Face ID 잠금 해제를 껐습니다');
+  });
+}
+function syncBioLock(autoPrompt) {
+  var btn = $('#btn-bio'); if (!btn) return;
+  btn.classList.add('hidden');
+  var uid = LS.getItem('muje_last_uid');
+  var acc = uid ? accounts[uid] : null;
+  if (!acc) return;
+  var st = readData(uid, 'settings', {});
+  if (!st || !st.biometric) return;
+  var g = loadGuard();
+  if (g.until && g.until > Date.now()) return;
+  var seq = ++bioPromptSeq;
+  Bio.available().then(function (ok) {
+    if (!ok || seq !== bioPromptSeq) return;
+    var lock = $('#screen-lock');
+    if (!lock || lock.classList.contains('hidden')) return;
+    btn.classList.remove('hidden');
+    if (autoPrompt) promptBioUnlock(seq);
+  });
+}
+async function promptBioUnlock(seq) {
+  if (seq !== bioPromptSeq) return;
+  var uid = LS.getItem('muje_last_uid');
+  var acc = uid ? accounts[uid] : null;
+  if (!acc || submittingBio) return;
+  var lock = $('#screen-lock');
+  if (!lock || lock.classList.contains('hidden')) return;
+  submittingBio = true;
+  try {
+    var res = await Bio.verify('무제 잠금 해제');
+    if (seq !== bioPromptSeq) return;
+    if (res.ok) {
+      guardReset(); pinBuf = ''; updateDots();
+      await startSession(uid, false);
+    } else {
+      var silent = /cancel|fallback/i.test(res.code || '');
+      if (!silent) {
+        pinErrText = 'Face ID를 사용하지 못했습니다 · 4자리 암호를 입력해 주세요';
+        tickGuard();
+      }
+    }
+  } finally { submittingBio = false; }
+}
+function openCloudBackupSheet() {
+  var html =
+    '<div class="doc">' +
+      '<p class="sheet-desc" style="margin-bottom:12px"><b>클라우드 자동 백업</b>은 <b>추후 PRO 오픈 예정</b>인 기능입니다. 지금 버전에서는 동작하지 않습니다.</p>' +
+      '<h3>이렇게 준비하고 있어요</h3>' +
+      '<ul>' +
+        '<li><b>암호화 자동 백업</b> — 기록·일정·일기·지출을 기기에서 먼저 암호화한 뒤 클라우드에 보관합니다.</li>' +
+        '<li><b>기기 변경 복원</b> — 새 아이폰에서 Apple로 로그인하면 마지막 백업을 그대로 다시 불러옵니다.</li>' +
+        '<li><b>사진은 구독 전용</b> — 글 기록 백업은 무료 범위에서, 사진까지 있는 백업은 월·연 구독에서 제공할 예정입니다.</li>' +
+      '</ul>' +
+      '<h3>PRO 요금 (예정)</h3>' +
+      '<ul>' +
+        '<li>월 구독 2,900원 · 연 구독 19,000원 · 평생 소장 14,900원</li>' +
+        '<li>클라우드 사진 백업은 월·연 구독 전용입니다.</li>' +
+      '</ul>' +
+      '<h3>지금 쓸 수 있는 백업</h3>' +
+      '<p>설정 → 백업에서 <b>전체 백업</b>(사진 포함)과 <b>텍스트만 백업</b>을 파일로 내보내고, <b>백업 가져오기</b>로 복원할 수 있습니다.</p>' +
+    '</div>' +
+    '<div class="sheet-actions">' +
+      '<button class="btn-ghost" type="button" data-sheet-close>닫기</button>' +
+      '<button class="btn-primary" type="button" data-act="export-backup-full">로컬 백업 내보내기</button>' +
+    '</div>';
+  openSheet('클라우드 자동 백업', html);
+}
+function buyPro(productId) {
+  if (!session) return;
+  if (!Store.available()) { toast('App Store 인앱 결제는 iOS 앱에서 열립니다'); return; }
+  var plan = PRO_PLANS.filter(function (p) { return p.id === productId; })[0];
+  Store.purchase(productId).then(function (r) {
+    if (!session) return;
+    if (r && r.ok) {
+      session.settings.pro = true; session.settings.proPlan = productId;
+      writeData(session.uid, 'settings', session.settings);
+      closeSheets();
+      renderTab();
+      toast((plan ? plan.name : 'PRO') + ' 구매가 완료되었습니다');
+    } else if (!/cancel/i.test((r && r.code) || '')) {
+      toast('결제를 완료하지 못했습니다');
+    }
+  });
+}
+function restorePro() {
+  if (!session) return;
+  if (!Store.available()) { toast('App Store 인앱 결제는 iOS 앱에서 열립니다'); return; }
+  Store.restore().then(function (r) {
+    if (!session) return;
+    if (r && r.ok) {
+      session.settings.pro = !!r.pro; session.settings.proPlan = r.productId || session.settings.proPlan || '';
+      writeData(session.uid, 'settings', session.settings);
+      closeSheets();
+      renderTab();
+      toast(r.pro ? 'PRO 구매를 복원했습니다' : '복원할 구매가 없습니다');
+    } else {
+      toast('구매 복원을 하지 못했습니다');
+    }
+  });
+}
+
+/* ============================================================
    상태
    ============================================================ */
 var accounts = loadAccounts();
@@ -874,7 +1434,11 @@ var pinBuf = '';
 var pinErrText = '';
 var submittingPin = false;
 var currentTab = 'notes';
-var ui = { search: '', tagFilter: '', calY: 0, calM: 0, selDate: '', expY: 0, expM: 0, calView: 'list' };
+var ui = { search: '', tagFilter: '', calY: 0, calM: 0, selDate: '', expY: 0, expM: 0, calView: 'list', gq: '', gcat: 'all', searchPrev: 'calendar' };
+var bioInfo = { checked: false, native: false, usable: false };
+var bioChecking = false;
+var bioPromptSeq = 0;
+var submittingBio = false;
 var coverState = { on: false, at: 0, timer: null };
 var lightbox = null;
 var toastTimer = null;
@@ -983,6 +1547,7 @@ function showLock() {
   pinErrText = '';
   showScreen('lock');
   tickGuard();
+  syncBioLock(true);
 }
 function boot() {
   accounts = loadAccounts();
@@ -1182,7 +1747,8 @@ async function startSession(uid, decoy) {
   }
   session = { uid: uid, username: acc.username, decoy: !!decoy, autoLock: autoLock, settings: settings, data: data, media: media };
   LS.setItem('muje_last_uid', uid);
-  ui.search = ''; ui.tagFilter = ''; ui.calView = 'list';
+  ui.search = ''; ui.tagFilter = ''; ui.calView = 'list'; ui.gq = ''; ui.gcat = 'all';
+  refreshBioInfo();
   currentTab = 'calendar';
   var t = new Date();
   ui.calY = t.getFullYear(); ui.calM = t.getMonth(); ui.selDate = todayYMD();
@@ -1205,6 +1771,7 @@ function lockNow() {
   updateDots();
   showScreen('lock');
   tickGuard();
+  syncBioLock(true);
 }
 function logout() {
   hideToast();
@@ -1259,6 +1826,7 @@ function renderTab() {
   else if (currentTab === 'calendar') renderCalendar(c);
   else if (currentTab === 'diary') renderDiary(c);
   else if (currentTab === 'expense') renderExpense(c);
+  else if (currentTab === 'search') renderSearch(c);
   else if (currentTab === 'settings') renderSettings(c);
 }
 function emptyHTML(iconName, text) {
@@ -1513,12 +2081,27 @@ function renderCalendar(c) {
   var head = '<div class="panel-head between">' +
     '<div class="ph-left"><h1>캘린더</h1><span class="count">' + headCount + '</span></div>' +
     '<div class="view-toggle">' +
-      '<button class="' + (ui.calView !== 'photos' ? 'active' : '') + '" type="button" data-act="cal-view" data-view="list">목록</button>' +
+      '<button class="' + (ui.calView === 'list' ? 'active' : '') + '" type="button" data-act="cal-view" data-view="list">목록</button>' +
+      '<button class="' + (ui.calView === 'summary' ? 'active' : '') + '" type="button" data-act="cal-view" data-view="summary">요약</button>' +
       '<button class="' + (ui.calView === 'photos' ? 'active' : '') + '" type="button" data-act="cal-view" data-view="photos">사진</button>' +
     '</div>' +
   '</div>';
   if (ui.calView === 'photos') {
     c.innerHTML = '<section class="panel">' + head + albumHTML() + '</section>';
+    return;
+  }
+  if (ui.calView === 'summary') {
+    c.innerHTML = '<section class="panel">' + head +
+      '<div class="cal-head">' +
+        '<div class="cal-month">' + y + '년 ' + (m + 1) + '월</div>' +
+        '<div class="cal-nav">' +
+          '<button type="button" class="today-btn" data-act="cal-today">이번 달</button>' +
+          '<button type="button" data-act="cal-prev" aria-label="이전 달">' + ic('back') + '</button>' +
+          '<button type="button" data-act="cal-next" aria-label="다음 달">' + ic('chev') + '</button>' +
+        '</div>' +
+      '</div>' +
+      summaryHTML() +
+    '</section>';
     return;
   }
   var cells = '';
@@ -1677,7 +2260,7 @@ function renderExpense(c) {
         '<div class="cat-bars">' + barRows + '</div>' +
       '</div>' +
       '<div class="day-head"><div class="day-title">내역<span class="day-sub">' + list.length + '건</span></div>' +
-        '<div class="exp-actions"><button class="btn-mini" type="button" data-act="export-expense-csv">CSV</button>' +
+        '<div class="exp-actions"><button class="btn-mini" type="button" data-act="open-summary">요약</button><button class="btn-mini" type="button" data-act="export-expense-csv">CSV</button>' +
         '<button class="btn-pill" type="button" data-act="add-expense">' + ic('plus') + '내역</button></div></div>' +
       '<div class="list">' + (list.length ? list.map(expenseCardHTML).join('') : emptyHTML('expense', '이 달의 내역이 없습니다')) + '</div>' +
     '</section>';
@@ -1707,7 +2290,9 @@ function renderSettings(c) {
       '<div class="group">' +
         realOnly(
           '<button class="srow" type="button" data-act="change-pin"><span>암호 변경</span><span class="srow-arrow">' + ic('chev') + '</span></button>' +
-          '<button class="srow" type="button" data-act="decoy-pin"><span>보조 암호</span><span class="srow-val">' + (decoyOn ? '설정됨' : '미설정') + '</span></button>'
+          '<button class="srow" type="button" data-act="decoy-pin"><span>보조 암호</span><span class="srow-val">' + (decoyOn ? '설정됨' : '미설정') + '</span></button>' +
+          '<button class="srow" type="button" data-act="toggle-biometric" id="row-biometric"><span>Face ID 잠금 해제</span><span class="switch' + (s.biometric ? ' on' : '') + (bioInfo.usable ? '' : ' dim') + '" id="sw-biometric" aria-hidden="true"><i></i></span></button>' +
+          '<div class="group-note" id="bio-note">' + bioNoteHTML() + '</div>'
         ) +
         '<div class="sblock"><div class="sblock-label">화면 보호</div><div class="segmented">' + seg + '</div></div>' +
       '</div>' +
@@ -1718,6 +2303,12 @@ function renderSettings(c) {
           '<button class="srow" type="button" data-act="export-backup-text"><span>텍스트만 백업</span><span class="srow-arrow">' + ic('chev') + '</span></button>' +
           '<button class="srow" type="button" data-act="import-backup"><span>백업 가져오기</span><span class="srow-arrow">' + ic('chev') + '</span></button>' +
           '<div class="group-note">마지막 백업 · ' + esc(lastLabel) + '</div>' +
+        '</div>' +
+        '<div class="sec-label">클라우드</div>' +
+        '<div class="cloud-card">' +
+          '<div class="cloud-title">클라우드 자동 백업 <span class="cloud-soon">(추후 PRO 오픈 예정)</span></div>' +
+          '<p class="cloud-desc">기기를 바꾸거나 앱을 지워도 기록·일정·일기·지출을 암호화해서 다시 꺼내는 클라우드 백업을 준비하고 있습니다. 지금은 로컬 백업을 쓸 수 있어요.</p>' +
+          '<button class="btn-mini" type="button" data-act="open-cloud-backup">' + ic('chev') + '설계 미리보기</button>' +
         '</div>'
       ) +
       '<div class="sec-label">「무제」</div>' +
@@ -1730,7 +2321,7 @@ function renderSettings(c) {
         '<button class="srow" type="button" data-act="logout"><span>로그아웃</span></button>' +
         realOnly('<button class="srow danger" type="button" data-act="withdraw"><span>회원 탈퇴</span></button>') +
       '</div>' +
-      '<p class="settings-note">무제 v1 프로토타입 · 개발자 안나<br>모든 데이터는 이 기기에만 저장됩니다.</p>' +
+      '<p class="settings-note">무제 v2 · 개발자 안나<br>모든 데이터는 이 기기에만 저장됩니다.</p>' +
     '</section>';
 }
 
@@ -2439,38 +3030,51 @@ async function applyBackup(payload, photos, mode) {
 }
 
 function openProSheet() {
+  var storeOn = Store.available();
+  function planRow(o) {
+    var inner = '<div class="plan-info"><div class="plan-name">' + o.name + (o.rec ? '<span class="rec">추천</span>' : '') + '</div><div class="plan-sub">' + o.sub + '</div></div>' +
+      '<div class="plan-price">' + o.price + (o.per ? '<span>' + o.per + '</span>' : '') + '</div>';
+    if (!o.product) return '<div class="plan-row">' + inner + '</div>';
+    return '<button class="plan-row' + (o.rec ? ' featured' : '') + '" type="button" ' + (storeOn ? 'data-act="pro-buy" data-product="' + o.product + '"' : 'disabled') + '>' + inner + '</button>';
+  }
+  var rows =
+    planRow({ name: '무료', sub: '캘린더·기록·일정·일기·지출 기본 · 통합 검색 · 월간 요약<br>4자리 암호 · 화면 보호 · 로컬 백업·복원', price: '0원' }) +
+    planRow({ name: '월 구독', sub: '보조 암호 · 클라우드 자동 백업(추후 오픈)<br>클라우드 사진 백업 포함', price: '2,900원', per: '매월 결제', product: PRO_PLANS[0].id }) +
+    planRow({ name: '연 구독', sub: '월 구독과 동일 · 월 1,583원꼴 · 약 45% 할인', price: '19,000원', per: '연 1회 결제', rec: true, product: PRO_PLANS[1].id }) +
+    planRow({ name: '평생 소장', sub: '보조 암호 · 평생 로컬 기능 확장<br><span class="plan-excl">클라우드 사진 백업은 월·연 구독 전용</span>', price: '14,900원', per: '1회 결제', product: PRO_PLANS[2].id });
   var html =
-    '<div class="pro-hero"><h3>「무제」 PRO</h3><p>초기 출시가로 만나보세요.</p></div>' +
-    '<div class="plan-list">' +
-      '<div class="plan-row"><div class="plan-info"><div class="plan-name">무료</div><div class="plan-sub">캘린더·기록·일정·일기·지출 기본 · 암호 잠금 · 화면 보호 · 로컬 백업·복원</div></div><div class="plan-price">0원</div></div>' +
-      '<div class="plan-row"><div class="plan-info"><div class="plan-name">월 구독</div><div class="plan-sub">사진 무제한 · 클라우드 자동 백업 · 보조 암호 · 광고 제거</div></div><div class="plan-price">2,900원<span>매월 결제</span></div></div>' +
-      '<div class="plan-row featured"><div class="plan-info"><div class="plan-name">연 구독<span class="rec">추천</span></div><div class="plan-sub">월 구독과 동일 · 월 1,583원꼴 · 약 45% 할인</div></div><div class="plan-price">19,000원<span>연 1회 결제</span></div></div>' +
-      '<div class="plan-row"><div class="plan-info"><div class="plan-name">평생 소장</div><div class="plan-sub">보조 암호 · 로컬 기능 확장 · 광고 제거<br><span class="plan-excl">클라우드 사진 백업은 월·연 구독 전용</span></div></div><div class="plan-price">14,900원<span>1회 결제</span></div></div>' +
-    '</div>' +
-    '<p class="pro-note">초기 출시가 기준입니다. v1 프로토타입에서는 보조 암호를 포함한 모든 기능을 무료로 체험할 수 있습니다.</p>' +
-    '<button class="btn-primary" type="button" disabled>출시 후 결제 연동 예정</button>' +
+    '<div class="pro-hero"><h3>「무제」 PRO</h3><p>출시 첫날부터 PRO를 유료로 판매합니다 · 초기 출시가 기준</p></div>' +
+    '<div class="plan-list">' + rows + '</div>' +
+    (storeOn
+      ? '<button class="btn-text" type="button" data-act="pro-restore">구매 복원</button>' +
+        '<p class="pro-note">결제는 App Store 인앱 결제로 진행됩니다. 구독은 결제 후 App Store 설정에서 언제든 해지할 수 있고, 해지하면 현재 구독 기간이 끝날 때까지 유지됩니다. 클라우드 자동 백업은 추후 업데이트로 열립니다.</p>'
+      : '<button class="btn-primary" type="button" disabled>App Store 인앱 결제는 iOS 앱에서 열립니다</button>' +
+        '<p class="pro-note">출시 첫날부터 유료로 판매합니다. 결제는 iOS 앱의 App Store 인앱 결제로 진행되며, 클라우드 자동 백업은 추후 업데이트로 열립니다. 구독은 App Store 설정에서 언제든 해지할 수 있습니다.</p>') +
+    '<p class="pro-legal"><a href="terms.html">이용약관 (EULA)</a> · <a href="privacy.html">개인정보처리방침</a><br>구독은 해지하기 전까지 자동으로 갱신됩니다.</p>' +
     '<p class="pro-dev">개발자 안나</p>';
   openSheet('PRO 안내', html);
 }
 function openPrivacySheet() {
   var html =
     '<div class="doc">' +
-      '<p>시행: 프로토타입 v1 (초안) · 개발자 안나</p>' +
+      '<p>시행: v2 (초안) · 개발자 안나</p>' +
       '<h3>1. 저장되는 정보</h3>' +
       '<p>아이디, 암호·4자리 숫자의 솔트 해시 값, 기록·일정·일기·지출 내용, 첨부한 사진이 저장됩니다.</p>' +
       '<h3>2. 저장 위치</h3>' +
-      '<p>v1의 모든 데이터는 <b>이 기기의 브라우저 저장소(localStorage · IndexedDB)</b>에만 저장됩니다. 서버로 전송하거나 수집하지 않습니다.</p>' +
-      '<h3>3. 암호</h3>' +
-      '<p>로그인 암호와 4자리 숫자는 원문이 아닌 SHA-256 솔트 해시로만 저장되며, 원문은 어디에도 남지 않습니다.</p>' +
+      '<p>v2의 모든 데이터는 <b>이 기기의 저장 공간(localStorage · IndexedDB)</b>에만 저장됩니다. 서버로 전송하거나 수집하지 않습니다.</p>' +
+      '<h3>3. 암호와 Face ID</h3>' +
+      '<p>로그인 암호와 4자리 숫자는 원문이 아닌 SHA-256 솔트 해시로만 저장됩니다. Face ID를 켜면 얼굴 정보는 iOS 기기 안에서만 확인하며, 앱은 얼굴 데이터를 받거나 저장하지 않습니다.</p>' +
       '<h3>4. 제3자 제공</h3>' +
       '<p>없음. 광고·분석 도구를 사용하지 않습니다.</p>' +
       '<h3>5. 삭제</h3>' +
       '<p>회원 탈퇴 시 이 기기에 저장된 기록·일정·일기·지출·사진·계정 정보가 모두 삭제됩니다.</p>' +
       '<h3>6. 백업 파일</h3>' +
       '<p>사용자가 직접 내보낸 백업 파일은 사용자가 보관·관리합니다. 전체 백업에는 사진이 포함되며, 텍스트만 백업에는 사진이 포함되지 않습니다.</p>' +
-      '<h3>7. 문의</h3>' +
-      '<p>개발자 안나 · 정식 출시 전 확정합니다.</p>' +
-      '<p class="sheet-note">※ 본 문서는 프로토타입용 초안으로, 정식 출시 전 법적 검토를 거쳐 확정됩니다.</p>' +
+      '<h3>7. 클라우드 백업 (예정)</h3>' +
+      '<p>클라우드 자동 백업은 아직 제공하지 않습니다. 추후 PRO로 오픈할 때 방침을 개정하고 앱 안에서 먼저 안내합니다.</p>' +
+      '<h3>8. 문의</h3>' +
+      '<p>개발자 안나 · jellyfish202526@gmail.com</p>' +
+      '<p class="sheet-note">※ 본 문서는 초안으로, 정식 출시 전 법적 검토를 거쳐 확정됩니다.</p>' +
     '</div>' +
     '<div class="sheet-actions single"><button class="btn-ghost" type="button" data-sheet-close>확인</button></div>';
   openSheet('개인정보처리방침 (초안)', html);
@@ -2519,7 +3123,7 @@ document.addEventListener('click', function (e) {
     case 'cal-prev': shiftCal(-1); break;
     case 'cal-next': shiftCal(1); break;
     case 'cal-today': goTodayCal(); break;
-    case 'cal-view': ui.calView = (t.dataset.view === 'photos') ? 'photos' : 'list'; renderTab(); break;
+    case 'cal-view': ui.calView = (t.dataset.view === 'photos') ? 'photos' : (t.dataset.view === 'summary' ? 'summary' : 'list'); renderTab(); break;
     case 'cal-day': ui.selDate = t.dataset.date; renderTab(); break;
     case 'open-album-photo': {
       var aitem = findItem(t.dataset.kind, t.dataset.id);
@@ -2527,6 +3131,20 @@ document.addEventListener('click', function (e) {
       break;
     }
     case 'open-quick-add': openQuickAddSheet(); break;
+    case 'open-search': openSearch(); break;
+    case 'search-back': closeSearch(); break;
+    case 'gcat': ui.gcat = t.dataset.gcat || 'all'; refreshSearch(); break;
+    case 'open-summary': {
+      ui.calY = ui.expY; ui.calM = ui.expM; ui.calView = 'summary';
+      var nt = new Date();
+      ui.selDate = (ui.calY === nt.getFullYear() && ui.calM === nt.getMonth()) ? todayYMD() : ymdOf(ui.calY, ui.calM, 1);
+      switchTab('calendar');
+      break;
+    }
+    case 'toggle-biometric': toggleBiometric(); break;
+    case 'open-cloud-backup': openCloudBackupSheet(); break;
+    case 'pro-buy': buyPro(t.dataset.product); break;
+    case 'pro-restore': restorePro(); break;
     case 'export-expense-csv': exportExpenseCsv(); break;
     case 'quick-add': {
       var qsh = t.closest ? t.closest('.sheet-backdrop') : null;
@@ -2569,6 +3187,10 @@ document.addEventListener('input', function (e) {
     ui.search = e.target.value;
     refreshNoteList();
   }
+  if (e.target && e.target.id === 'g-search') {
+    ui.gq = e.target.value;
+    refreshSearch();
+  }
 });
 document.addEventListener('keydown', function (e) {
   var lb = $('#lightbox');
@@ -2578,6 +3200,7 @@ document.addEventListener('keydown', function (e) {
     else if (e.key === 'ArrowRight') lbNav(1);
     return;
   }
+  if (currentTab === 'search' && e.key === 'Escape' && session) { closeSearch(); return; }
   var lock = $('#screen-lock');
   if (lock && !lock.classList.contains('hidden')) {
     if (/^\d$/.test(e.key)) pressKey(e.key);
@@ -2697,6 +3320,10 @@ function init() {
     if (b) pressKey(b.dataset.key);
   });
 
+  /* v2: Face ID 버튼 */
+  $('#bio-ic').innerHTML = ic('faceid');
+  $('#btn-bio').addEventListener('click', function () { promptBioUnlock(bioPromptSeq); });
+
   /* photos */
   $('#file-photo').addEventListener('change', async function (e) {
     var files = Array.prototype.slice.call(e.target.files || []);
@@ -2733,10 +3360,17 @@ else init();
 
 /* 테스트/디버그용 최소 노출 (읽기 전용 점검) */
 window.__muje = {
+  version: 2,
   sha256Fallback: sha256Fallback,
   sha256Hex: sha256Hex,
-  getSession: function () { return session ? { uid: session.uid, decoy: session.decoy, autoLock: session.autoLock } : null; },
-  getGuard: loadGuard
+  getSession: function () { return session ? { uid: session.uid, decoy: session.decoy, autoLock: session.autoLock, pro: !!(session.settings && session.settings.pro), biometric: !!(session.settings && session.settings.biometric) } : null; },
+  getGuard: loadGuard,
+  getUi: function () { return { tab: currentTab, calView: ui.calView, calY: ui.calY, calM: ui.calM, gq: ui.gq, gcat: ui.gcat }; },
+  search: function (q, cat) { return searchRecords(q, cat || 'all').map(function (r) { return { kind: r.kind, id: r.item.id, date: r.date }; }); },
+  monthSummary: function (y, m1) { return session ? monthStats(y, (Number(m1) || 1) - 1) : null; },
+  bio: Bio,
+  store: { available: function () { return Store.available(); } },
+  bioInfo: function () { return { checked: bioInfo.checked, native: bioInfo.native, usable: bioInfo.usable }; }
 };
 
 })();
