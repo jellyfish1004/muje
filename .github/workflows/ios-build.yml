@@ -95,16 +95,16 @@ jobs:
           if printf '%s' "$ASC_PRIVATE_KEY" | grep -q "BEGIN PRIVATE KEY"; then
             printf '%s\n' "$ASC_PRIVATE_KEY" > "$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8"
           else
-            printf '%s' "$ASC_PRIVATE_KEY" | tr -d ' \n\r' | base64 --decode > "$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8"
+            printf '%s' "$ASC_PRIVATE_KEY" | tr -d ' \n\r' | base64 --decode > "$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8" 2>/dev/null || true
           fi
           chmod 600 "$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8"
-          KEY="$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8"; if ! grep -q "BEGIN PRIVATE KEY" "$KEY" 2>/dev/null; then printf '%s' "$ASC_PRIVATE_KEY" | tr -d ' 
+          # (disabled broken attempt 1) 
 
-	' | base64 --decode > "$KEY.b64" 2>/dev/null || true; if grep -q "BEGIN PRIVATE KEY" "$KEY.b64" 2>/dev/null; then mv "$KEY.b64" "$KEY"; fi; fi; perl -0777 -ne 'if (/(-----BEGIN PRIVATE KEY-----.*?-----END PRIVATE KEY-----)/s) { print "$1
-" }' "$KEY" > "$KEY.clean" 2>/dev/null || true; if [ -s "$KEY.clean" ]; then mv "$KEY.clean" "$KEY"; chmod 600 "$KEY"; else echo "::error::ASC_PRIVATE_KEY 를 .p8 로 해석하지 못했습니다 (PEM/base64 형식 확인)"; echo "diag: len=${#ASC_PRIVATE_KEY} lines=$(printf '%s' "$ASC_PRIVATE_KEY" | wc -l | tr -d ' ') hasBegin=$(printf '%s' "$ASC_PRIVATE_KEY" | grep -c 'BEGIN PRIVATE KEY' || true) hasEnd=$(printf '%s' "$ASC_PRIVATE_KEY" | grep -c 'END PRIVATE KEY' || true) decodedBytes=$(wc -c < "$KEY" | tr -d ' ') decodedHasBegin=$(grep -c 'BEGIN PRIVATE KEY' "$KEY" 2>/dev/null || true)"; case "$ASC_PRIVATE_KEY" in $'
-'*|$'
-'*|' '*) echo "diag: leadingWhitespace=yes";; *) echo "diag: leadingWhitespace=no";; esac; exit 1; fi
-          ls -la "$RUNNER_TEMP/asc_keys"
+          # (disabled broken attempt 2)
+          # (disabled broken attempt 3) else echo "::error::ASC_PRIVATE_KEY 를 .p8 로 해석하지 못했습니다 (PEM/base64 형식 확인)"; echo "diag: len=${#ASC_PRIVATE_KEY} lines=$(printf '%s' "$ASC_PRIVATE_KEY" | wc -l | tr -d ' ') hasBegin=$(printf '%s' "$ASC_PRIVATE_KEY" | grep -c 'BEGIN PRIVATE KEY' || true) hasEnd=$(printf '%s' "$ASC_PRIVATE_KEY" | grep -c 'END PRIVATE KEY' || true) decodedBytes=$(wc -c < "$KEY" | tr -d ' ') decodedHasBegin=$(grep -c 'BEGIN PRIVATE KEY' "$KEY" 2>/dev/null || true)"; case "$ASC_PRIVATE_KEY" in $'
+          # (disabled broken attempt 4)
+          # (disabled broken attempt 5)
+          printf '%s' 'IyEvYmluL2Jhc2gKc2V0IC1ldW8gcGlwZWZhaWwKS0Q9IiR7S0VZX0RJUjotJFJVTk5FUl9URU1QL2FzY19rZXlzfSIKS0VZPSIkS0QvQXV0aEtleV8ke0FTQ19LRVlfSUR9LnA4IgpSQVc9IiRLRVkucmF3IgpwcmludGYgJyVzJyAiJEFTQ19QUklWQVRFX0tFWSIgfCB0ciAtZCAnXHInID4gIiRSQVciCnBlcmwgLTA3NzcgLW5lICdpZiAoLygtLS0tLUJFR0lOIFBSSVZBVEUgS0VZLS0tLS0uKj8tLS0tLUVORCBQUklWQVRFIEtFWS0tLS0tKS9zKSB7IHByaW50ICIkMVxuIiB9JyAiJFJBVyIgPiAiJEtFWS5jbGVhbiIgMj4vZGV2L251bGwgfHwgdHJ1ZQppZiBbICEgLXMgIiRLRVkuY2xlYW4iIF07IHRoZW4KICBwcmludGYgJyVzJyAiJEFTQ19QUklWQVRFX0tFWSIgfCB0ciAtZCAnIFxuXHJcdCcgfCBiYXNlNjQgLS1kZWNvZGUgPiAiJEtFWS5iNjQiIDI+L2Rldi9udWxsIHx8IHRydWUKICBwZXJsIC0wNzc3IC1uZSAnaWYgKC8oLS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0tLio/LS0tLS1FTkQgUFJJVkFURSBLRVktLS0tLSkvcykgeyBwcmludCAiJDFcbiIgfScgIiRLRVkuYjY0IiA+ICIkS0VZLmNsZWFuIiAyPi9kZXYvbnVsbCB8fCB0cnVlCmZpCmlmIFsgLXMgIiRLRVkuY2xlYW4iIF07IHRoZW4KICBtdiAiJEtFWS5jbGVhbiIgIiRLRVkiCiAgY2htb2QgNjAwICIkS0VZIgogIGVjaG8gInA4IHJlYWR5OiAkKHdjIC1sIDwgIiRLRVkiIHwgdHIgLWQgJyAnKSBsaW5lcyAvICQod2MgLWMgPCAiJEtFWSIgfCB0ciAtZCAnICcpIGJ5dGVzIC8gaGVhZGVyIG9rIgogIGV4aXQgMApmaQplY2hvICI6OmVycm9yOjpBU0NfUFJJVkFURV9LRVkg66W8IC5wOCDroZwg7ZW07ISd7ZWY7KeAIOuqu+2WiOyKteuLiOuLpCAoUEVNL2Jhc2U2NCDtmJXsi50g7ZmV7J24KSIKZWNobyAiZGlhZzogbGVuPSR7I0FTQ19QUklWQVRFX0tFWX0gbGluZXM9JChwcmludGYgJyVzJyAiJEFTQ19QUklWQVRFX0tFWSIgfCB3YyAtbCB8IHRyIC1kICcgJykgaGFzQmVnaW49JChwcmludGYgJyVzJyAiJEFTQ19QUklWQVRFX0tFWSIgfCBncmVwIC1jICdCRUdJTiBQUklWQVRFIEtFWScgfHwgdHJ1ZSkgaGFzRW5kPSQocHJpbnRmICclcycgIiRBU0NfUFJJVkFURV9LRVkiIHwgZ3JlcCAtYyAnRU5EIFBSSVZBVEUgS0VZJyB8fCB0cnVlKSBkZWNvZGVkQnl0ZXM9JCggWyAtZiAiJEtFWS5iNjQiIF0gJiYgd2MgLWMgPCAiJEtFWS5iNjQiIHwgdHIgLWQgJyAnIHx8IGVjaG8gMCApIGRlY29kZWRIYXNCZWdpbj0kKGdyZXAgLWMgJ0JFR0lOIFBSSVZBVEUgS0VZJyAiJEtFWS5iNjQiIDI+L2Rldi9udWxsIHx8IHRydWUpIgpjYXNlICIkQVNDX1BSSVZBVEVfS0VZIiBpbiAkJ1xuJyp8JCdccicqfCcgJyopIGVjaG8gImRpYWc6IGxlYWRpbmdXaGl0ZXNwYWNlPXllcyI7OyAqKSBlY2hvICJkaWFnOiBsZWFkaW5nV2hpdGVzcGFjZT1ubyI7OyBlc2FjCmV4aXQgMQo=' | base64 --decode > "$RUNNER_TEMP/asc_keys/keyfix.sh"; KEY_DIR="$RUNNER_TEMP/asc_keys" bash "$RUNNER_TEMP/asc_keys/keyfix.sh"; ls -la "$RUNNER_TEMP/asc_keys"
 
       - name: Stamp build number (CFBundleVersion)
         working-directory: ${{ env.IOS_DIR }}/ios/App
