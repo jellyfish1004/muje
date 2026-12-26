@@ -115,29 +115,31 @@ jobs:
           echo "BUILD_NUMBER=${BUILD}" >> "$GITHUB_ENV"
           echo "CFBundleVersion -> ${BUILD}"
 
-      - name: Archive (Release · automatic signing · -allowProvisioningUpdates)
+      - name: Archive (Release · unsigned archive · signing happens at export)
         working-directory: ${{ env.IOS_DIR }}/ios/App
         env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           DEV_TEAM: ${{ secrets.APPLE_TEAM_ID }}
         run: |
+          set -o pipefail
+          # 아카이브는 '서명 없이'(CODE_SIGNING_ALLOWED=NO) Release .xcarchive 만 만든다.
+          # (Xcode 자동 서명은 archive 단계에서 '개발용' 프로파일을 요구해서,
+          #  등록된 기기가 0대인 새 Apple Developer 계정에서는
+          #  "Your team has no devices" / "No profiles for ... were found" 로 실패한다.)
+          # 실제 App Store 배포 서명(Apple Distribution)은 아래 Export 단계가
+          # -exportArchive + App Store Connect API 키(-allowProvisioningUpdates)로 처리한다.
           xcodebuild archive \
             -project App.xcodeproj \
             -scheme "${SCHEME}" \
             -configuration Release \
             -destination "generic/platform=iOS" \
             -archivePath "$RUNNER_TEMP/Muje.xcarchive" \
-            -allowProvisioningUpdates \
-            -allowProvisioningDeviceRegistration \
-            -authenticationKeyPath "$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8" \
-            -authenticationKeyID "${ASC_KEY_ID}" \
-            -authenticationKeyIssuerID "${ASC_ISSUER_ID}" \
             DEVELOPMENT_TEAM="${DEV_TEAM}" \
-            CODE_SIGN_STYLE=Automatic \
             MARKETING_VERSION="${MARKETING_VERSION}" \
             CURRENT_PROJECT_VERSION="${BUILD_NUMBER}" \
-            -quiet
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            | tee "$RUNNER_TEMP/archive.log"
+          grep -q "ARCHIVE SUCCEEDED" "$RUNNER_TEMP/archive.log"
 
       - name: Write ExportOptions.plist
         env:
@@ -153,7 +155,8 @@ jobs:
             <key>signingStyle</key><string>automatic</string>
             <key>teamID</key><string>${DEV_TEAM}</string>
             <key>uploadSymbols</key><true/>
-            <key>manageAppVersionAndBuildNumber</key><true/>
+            <key>stripSwiftSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
           </dict>
           </plist>
           PLIST
@@ -165,6 +168,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
+          set -o pipefail
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/Muje.xcarchive" \
             -exportPath "$RUNNER_TEMP/export" \
@@ -172,7 +176,9 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8" \
             -authenticationKeyID "${ASC_KEY_ID}" \
-            -authenticationKeyIssuerID "${ASC_ISSUER_ID}"
+            -authenticationKeyIssuerID "${ASC_ISSUER_ID}" \
+            | tee "$RUNNER_TEMP/export.log"
+          grep -q "EXPORT SUCCEEDED" "$RUNNER_TEMP/export.log"
           ls -la "$RUNNER_TEMP/export" || true
 
       - name: Upload IPA as workflow artifact (진단용 · 14일 보관)
