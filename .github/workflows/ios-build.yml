@@ -1,0 +1,184 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# 「무제」 iOS 빌드 · App Store Connect 업로드 (초안 · macOS 러너에서 실행)
+#
+# 이 파일은 jellyfish1004/muje 저장소의 `.github/workflows/ios-build.yml` 이다.
+#   · 저장소 루트: index.html(v2) · privacy.html · support.html · terms.html · icon-512.png · apple-touch-icon.png
+#   · 저장소의 `ios-wrapper/` 폴더: package.json, capacitor.config.json, muje-native.js, scripts/, assets/, www/ …
+#     (ios/App Xcode 프로젝트는 저장소에 없으므로 러너에서 `npx cap add ios` 로 생성한다 · package-lock.json 이 없어 `npm install` 사용)
+#
+# 준비물 (GitHub 저장소 → Settings → Secrets and variables → Actions):
+#   APPLE_TEAM_ID      : Apple Developer 계정의 Team ID (10자리, 예: A1B2C3D4E5)
+#   ASC_KEY_ID         : App Store Connect API 키 ID (Users and Access → Integrations → App Store Connect API)
+#   ASC_ISSUER_ID      : App Store Connect API Issuer ID (같은 화면 상단)
+#   ASC_PRIVATE_KEY    : AuthKey_<KEY_ID>.p8 파일 내용 (PEM 원문 그대로 OR base64 — 둘 다 자동 인식)
+#   * API 키 역할은 최소 'App Manager' + 'Developer' 이상이어야 프로비저닝 생성/업로드가 된다.
+#   * RevenueCat 공개 키는 `ios/muje-native.js` 의 RC_IOS_API_KEY 에 채운다 (PAID_IAP_SETUP.md 참고).
+#
+# 빌드 번호: 수동 실행 시 build_number 입력값, 없으면 GitHub run_number.
+# 트리거: Actions 탭의 Run workflow, 또는 `ios-v*` 태그 푸시.
+# ─────────────────────────────────────────────────────────────────────────────
+name: iOS Build & Upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: "CFBundleVersion (비우면 run_number)"
+        required: false
+        default: ""
+  push:
+    tags:
+      - "ios-v*"
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "24"
+  IOS_DIR: ios-wrapper  # 저장소 안에서 Capacitor 래퍼가 있는 폴더
+  SCHEME: App
+  MARKETING_VERSION: "2.0.0"
+
+jobs:
+  archive-and-upload:
+    name: Archive · Export · Upload to App Store Connect
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          xcodebuild -version
+          swift --version
+
+      - name: Install JS dependencies
+        working-directory: ${{ env.IOS_DIR }}
+        run: npm install --no-audit --no-fund
+
+      - name: Sync web bundle · add/sync iOS project · patch Info.plist & assets
+        working-directory: ${{ env.IOS_DIR }}
+        run: |
+          npm run sync:www
+          if [ ! -d ios/App ]; then npx cap add ios; fi
+          npx cap sync ios
+          npm run patch:ios
+
+      - name: Check required secrets & write App Store Connect API key (.p8)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_PRIVATE_KEY APPLE_TEAM_ID; do
+            if [ -z "${!v:-}" ]; then
+              echo "::error::GitHub Secret 이 비어 있습니다: $v (Settings → Secrets and variables → Actions)"
+              exit 1
+            fi
+          done
+          mkdir -p "$RUNNER_TEMP/asc_keys"
+          chmod 700 "$RUNNER_TEMP/asc_keys"
+          # 스마트 .p8 처리: PEM 원문(-----BEGIN PRIVATE KEY-----)이면 그대로, 아니면 base64 로 보고 디코드
+          if printf '%s' "$ASC_PRIVATE_KEY" | grep -q "BEGIN PRIVATE KEY"; then
+            printf '%s\n' "$ASC_PRIVATE_KEY" > "$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8"
+          else
+            printf '%s' "$ASC_PRIVATE_KEY" | tr -d ' \n\r' | base64 --decode > "$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8"
+          fi
+          chmod 600 "$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8"
+          head -n 1 "$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8" | grep -q "BEGIN PRIVATE KEY" || { echo "::error::ASC_PRIVATE_KEY 를 .p8 로 해석하지 못했습니다 (PEM/base64 형식 확인)"; exit 1; }
+          ls -la "$RUNNER_TEMP/asc_keys"
+
+      - name: Stamp build number (CFBundleVersion)
+        working-directory: ${{ env.IOS_DIR }}/ios/App
+        run: |
+          BUILD="${{ github.event.inputs.build_number }}"
+          if [ -z "$BUILD" ]; then BUILD="${GITHUB_RUN_NUMBER}"; fi
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${BUILD}" App/Info.plist
+          echo "BUILD_NUMBER=${BUILD}" >> "$GITHUB_ENV"
+          echo "CFBundleVersion -> ${BUILD}"
+
+      - name: Archive (Release · automatic signing · -allowProvisioningUpdates)
+        working-directory: ${{ env.IOS_DIR }}/ios/App
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          DEV_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          xcodebuild archive \
+            -project App.xcodeproj \
+            -scheme "${SCHEME}" \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/Muje.xcarchive" \
+            -allowProvisioningUpdates \
+            -allowProvisioningDeviceRegistration \
+            -authenticationKeyPath "$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "${ASC_KEY_ID}" \
+            -authenticationKeyIssuerID "${ASC_ISSUER_ID}" \
+            DEVELOPMENT_TEAM="${DEV_TEAM}" \
+            CODE_SIGN_STYLE=Automatic \
+            MARKETING_VERSION="${MARKETING_VERSION}" \
+            CURRENT_PROJECT_VERSION="${BUILD_NUMBER}" \
+            -quiet
+
+      - name: Write ExportOptions.plist
+        env:
+          DEV_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>${DEV_TEAM}</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          # 참고: 아주 오래된 Xcode 에서 method 값이 거부되면 app-store 로 바꾸고,
+          #       destination 을 export 로 바꾼 뒤 아래 altool 업로드 단계를 쓰면 된다.
+
+      - name: Export & upload to App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Muje.xcarchive" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "${ASC_KEY_ID}" \
+            -authenticationKeyIssuerID "${ASC_ISSUER_ID}"
+          ls -la "$RUNNER_TEMP/export" || true
+
+      - name: Upload IPA as workflow artifact (진단용 · 14일 보관)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-export-${{ github.run_number }}
+          path: ${{ runner.temp }}/export
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Cleanup API key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc_keys"
