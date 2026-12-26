@@ -98,7 +98,12 @@ jobs:
             printf '%s' "$ASC_PRIVATE_KEY" | tr -d ' \n\r' | base64 --decode > "$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8"
           fi
           chmod 600 "$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8"
-          head -n 1 "$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8" | grep -q "BEGIN PRIVATE KEY" || { echo "::error::ASC_PRIVATE_KEY 를 .p8 로 해석하지 못했습니다 (PEM/base64 형식 확인)"; exit 1; }
+          KEY="$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8"; if ! grep -q "BEGIN PRIVATE KEY" "$KEY" 2>/dev/null; then printf '%s' "$ASC_PRIVATE_KEY" | tr -d ' 
+
+	' | base64 --decode > "$KEY.b64" 2>/dev/null || true; if grep -q "BEGIN PRIVATE KEY" "$KEY.b64" 2>/dev/null; then mv "$KEY.b64" "$KEY"; fi; fi; perl -0777 -ne 'if (/(-----BEGIN PRIVATE KEY-----.*?-----END PRIVATE KEY-----)/s) { print "$1
+" }' "$KEY" > "$KEY.clean" 2>/dev/null || true; if [ -s "$KEY.clean" ]; then mv "$KEY.clean" "$KEY"; chmod 600 "$KEY"; else echo "::error::ASC_PRIVATE_KEY 를 .p8 로 해석하지 못했습니다 (PEM/base64 형식 확인)"; echo "diag: len=${#ASC_PRIVATE_KEY} lines=$(printf '%s' "$ASC_PRIVATE_KEY" | wc -l | tr -d ' ') hasBegin=$(printf '%s' "$ASC_PRIVATE_KEY" | grep -c 'BEGIN PRIVATE KEY' || true) hasEnd=$(printf '%s' "$ASC_PRIVATE_KEY" | grep -c 'END PRIVATE KEY' || true) decodedBytes=$(wc -c < "$KEY" | tr -d ' ') decodedHasBegin=$(grep -c 'BEGIN PRIVATE KEY' "$KEY" 2>/dev/null || true)"; case "$ASC_PRIVATE_KEY" in $'
+'*|$'
+'*|' '*) echo "diag: leadingWhitespace=yes";; *) echo "diag: leadingWhitespace=no";; esac; exit 1; fi
           ls -la "$RUNNER_TEMP/asc_keys"
 
       - name: Stamp build number (CFBundleVersion)
