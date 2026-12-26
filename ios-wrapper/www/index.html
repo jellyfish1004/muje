@@ -999,9 +999,9 @@ var Bio = (function () {
    · 웹에서는 이 객체가 없으므로 구매 버튼이 열리지 않고 가격 안내만 보여 준다.
    ============================================================ */
 var PRO_PLANS = [
-  { id: 'com.anna.muje.pro.monthly', key: 'monthly', name: '월 구독', price: '2,900원', per: '2주 무료 체험 후 매월 결제' },
-  { id: 'com.anna.muje.pro.yearly', key: 'yearly', name: '연 구독', price: '19,000원', per: '2주 무료 체험 후 연 1회 결제' },
-  { id: 'com.anna.muje.pro.lifetime', key: 'lifetime', name: '평생 소장', price: '14,900원', per: '1회 결제 · 무료 체험 없음' }
+  { id: 'com.anna.muje.pro.monthly', key: 'monthly', name: '월 구독', price: '1,900원', per: '2주 무료 체험 후 매월 결제' },
+  { id: 'com.anna.muje.pro.yearly', key: 'yearly', name: '연 구독', price: '12,900원', per: '2주 무료 체험 후 연 1회 결제' },
+  { id: 'com.anna.muje.pro.lifetime', key: 'lifetime', name: '평생 소장', price: '19,900원', per: '1회 결제 · 무료 체험 없음' }
 ];
 var Store = (function () {
   function bridge() {
@@ -1434,7 +1434,7 @@ function openCloudBackupSheet() {
       '</ul>' +
       '<h3>PRO 요금 (예정)</h3>' +
       '<ul>' +
-        '<li>월 구독 2,900원 · 연 구독 19,000원 (첫 2주 무료 체험 후 자동 결제) · 평생 소장 14,900원 (1회 결제 · 무료 체험 없음)</li>' +
+        '<li>월 구독 1,900원 · 연 구독 12,900원 (첫 2주 무료 체험 후 자동 결제) · 평생 소장 19,900원 (1회 결제 · 무료 체험 없음)</li>' +
         '<li>클라우드 사진 백업은 월·연 구독 전용입니다.</li>' +
       '</ul>' +
       '<h3>지금 쓸 수 있는 백업</h3>' +
@@ -3173,12 +3173,12 @@ function openProSheet() {
   }
   var rows =
     planRow({ name: '무료', sub: '캘린더·기록·일정·일기·지출 기본 · 통합 검색 · 월간 요약<br>4자리 암호 · 화면 보호 · 로컬 백업·복원', price: '0원' }) +
-    planRow({ name: '월 구독', trial: true, sub: '2주 무료 체험 후 자동 결제<br>보조 암호 · 클라우드 자동 백업(추후 오픈) · 클라우드 사진 백업', price: '2,900원', per: '매월 결제', product: PRO_PLANS[0].id }) +
-    planRow({ name: '연 구독', trial: true, rec: true, sub: '2주 무료 체험 후 자동 결제 · 월 구독과 동일<br>월 1,583원꼴 · 약 45% 할인', price: '19,000원', per: '연 1회 결제', product: PRO_PLANS[1].id }) +
-    planRow({ name: '평생 소장', sub: '1회 구매 · 무료 체험 없음<br>보조 암호 · 평생 로컬 기능 확장<br><span class="plan-excl">클라우드 사진 백업은 월·연 구독 전용</span>', price: '14,900원', per: '1회 결제', product: PRO_PLANS[2].id });
+    planRow({ name: '월 구독', trial: true, sub: '2주 무료 체험 후 자동 결제<br>보조 암호 · 클라우드 자동 백업(추후 오픈) · 클라우드 사진 백업', price: '1,900원', per: '매월 결제', product: PRO_PLANS[0].id }) +
+    planRow({ name: '연 구독', trial: true, rec: true, sub: '2주 무료 체험 후 자동 결제 · 월 구독과 동일<br>월 1,075원꼴 · 약 43% 할인', price: '12,900원', per: '연 1회 결제', product: PRO_PLANS[1].id }) +
+    planRow({ name: '평생 소장', sub: '1회 구매 · 무료 체험 없음<br>보조 암호 · 평생 로컬 기능 확장<br><span class="plan-excl">클라우드 사진 백업은 월·연 구독 전용</span>', price: '19,900원', per: '1회 결제', product: PRO_PLANS[2].id });
   var html =
     '<div class="pro-hero"><h3>「무제」 PRO</h3><p>출시 첫날부터 PRO 판매 · 월·연 구독은 첫 2주 무료 체험 후 자동 결제</p></div>' +
-    '<div class="pro-trial"><b>2주 무료 체험</b> 후 월 2,900원 / 연 19,000원 자동 결제<br>체험 기간(14일) 안에 해지하면 0원 · 평생 소장 14,900원은 1회 구매(무료 체험 제외)</div>' +
+    '<div class="pro-trial"><b>2주 무료 체험</b> 후 월 1,900원 / 연 12,900원 자동 결제<br>체험 기간(14일) 안에 해지하면 0원 · 평생 소장 19,900원은 1회 구매(무료 체험 제외)</div>' +
     '<div class="plan-list">' + rows + '</div>' +
     (storeOn
       ? '<button class="btn-text" type="button" data-act="pro-restore">구매 복원</button>' +
