@@ -13,6 +13,10 @@
  *   4) window.MujeStore = { purchase(productId), restore(), entitlement() }
  *        ← @revenuecat/purchases-capacitor (StoreKit 2 · RevenueCat)
  *        RevenueCat 공개 SDK 키(RC_IOS_API_KEY)를 채우고 Offering 을 연결해야 활성화된다.
+ *   4-b) window.MujeReminder = { schedule(trialEndsAt), cancel(), available }
+ *        ← @capacitor/local-notifications (선택: @capacitor/browser 로 구독 관리 링크 열기)
+ *        월·연 구독의 2주 무료 체험이 끝나기 2일 전(구입 + 12일)에 기기 로컬 알림을 예약한다.
+ *        플러그인이 없으면 window.MujeReminder 가 정의되지 않고, 앱은 웹과 똑같이 안내만 보여 준다.
  *   5) 백업 JSON · 지출 CSV 내보내기 → iOS 공유 시트(파일 앱에 저장 / AirDrop)로 넘김
  *        ← @capacitor/filesystem(Cache) + @capacitor/share
  *
@@ -30,6 +34,8 @@
   var Share = P.Share || null;
   var StatusBar = P.StatusBar || null;
   var Filesystem = P.Filesystem || null;
+  var LocalNotifications = P.LocalNotifications || null;
+  var Browser = P.Browser || null;
 
   try { document.documentElement.setAttribute('data-muje-native', '1'); } catch (e) { /* ignore */ }
 
@@ -161,6 +167,63 @@
     };
   }
 
+  /* ---------- 4-b) 무료 체험 종료 로컬 알림 브리지 (@capacitor/local-notifications) ---------- */
+  var NOTIF_ID_TRIAL = 9001;
+  var SUBS_URL = 'https://apps.apple.com/account/subscriptions';
+  if (LocalNotifications && typeof LocalNotifications.schedule === 'function') {
+    var ensureNotifPermission = function () {
+      return Promise.resolve(LocalNotifications.checkPermissions())
+        .then(function (st) {
+          if (st && st.display === 'granted') return true;
+          return Promise.resolve(LocalNotifications.requestPermissions())
+            .then(function (st2) { return !!(st2 && st2.display === 'granted'); })
+            .catch(function () { return false; });
+        })
+        .catch(function () { return false; });
+    };
+    var openSubsUrl = function (url) {
+      if (Browser && typeof Browser.open === 'function') {
+        try { Browser.open({ url: url }); return; } catch (e) { /* ignore */ }
+      }
+      try { window.open(url, '_system'); } catch (e2) { /* ignore */ }
+    };
+    window.MujeReminder = {
+      available: true,
+      SUBS_URL: SUBS_URL,
+      // trialEndsAt: 무료 체험이 끝나는 시각(ms). 체험 종료 2일 전(구입 + 12일)에 로컬 알림을 예약한다.
+      schedule: function (trialEndsAt) {
+        var at = Number(trialEndsAt) - 2 * 24 * 60 * 60 * 1000;
+        if (!at || at <= Date.now()) return Promise.resolve({ ok: false, code: 'tooLate' });
+        return ensureNotifPermission().then(function (granted) {
+          if (!granted) return { ok: false, code: 'permission' };
+          return Promise.resolve(LocalNotifications.schedule({
+            notifications: [{
+              id: NOTIF_ID_TRIAL,
+              title: '무제 PRO 무료 체험 종료 안내',
+              body: '무제 PRO 무료 체험이 이틀 뒤 종료됩니다. 계속 이용하지 않으시면 설정 > 구독에서 언제든 해지할 수 있어요.',
+              schedule: { at: new Date(at), allowWhileIdle: true },
+              extra: { kind: 'trial-end', url: SUBS_URL }
+            }]
+          })).then(function () { return { ok: true, at: at }; });
+        }).catch(function (err) {
+          return { ok: false, code: String((err && err.message) || err || 'error') };
+        });
+      },
+      cancel: function () {
+        return Promise.resolve(LocalNotifications.cancel({ notifications: [{ id: NOTIF_ID_TRIAL }] }))
+          .then(function () { return { ok: true }; })
+          .catch(function () { return { ok: false, code: 'error' }; });
+      }
+    };
+    // 알림을 누르면 App Store 구독 관리 화면을 연다.
+    try {
+      LocalNotifications.addListener('localNotificationActionPerformed', function (ev) {
+        var extra = (ev && ev.notification && ev.notification.extra) || {};
+        if (extra.kind === 'trial-end') openSubsUrl(extra.url || SUBS_URL);
+      });
+    } catch (e) { /* ignore */ }
+  }
+
   /* ---------- 5) 내보내기(blob 다운로드) → iOS 공유 시트 ---------- */
   var bypassDownload = false;
   document.addEventListener('click', function (e) {
@@ -218,7 +281,8 @@
       version: '2.0.0',
       plugins: Object.keys(P),
       biometric: !!window.MujeBiometric,
-      store: !!window.MujeStore
+      store: !!window.MujeStore,
+      reminder: !!window.MujeReminder
     };
   } catch (e) { /* ignore */ }
 })();

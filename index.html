@@ -420,6 +420,12 @@ button.plan-row:disabled{opacity:.68; cursor:default;}
 button.plan-row:active{background:#181818;}
 .pro-legal{font-size:11px; color:#5E5E5E; line-height:1.65; margin:12px 0 0; text-align:center;}
 .pro-legal a{color:#9A9A9A; text-decoration:underline;}
+.pro-trial{margin:0 0 12px; padding:11px 13px; border-radius:12px; background:#111; border:1px solid #262626; font-size:11.5px; color:#B5B5B5; line-height:1.65; text-align:center;}
+.pro-trial b{color:#fff; font-weight:700;}
+.plan-name .rec.trial{background:#262626; color:#fff; box-shadow:inset 0 0 0 1px #4A4A4A;}
+.pro-remind{font-size:11.5px; color:#9A9A9A; line-height:1.65; margin:0 0 12px; text-align:center;}
+.pro-policy{margin:0 0 12px; padding:10px 12px; border-radius:12px; background:#0D0D0D; border:1px solid #1E1E1E; font-size:11.5px; color:#8A8A8A; line-height:1.65;}
+.readonly-banner{margin:0 0 12px; padding:11px 13px; border-radius:12px; background:#111; border:1px solid #2A2A2A; font-size:12px; color:#C9C9C9; line-height:1.6;}
 
 /* desktop */
 @media (min-width: 560px){
@@ -993,9 +999,9 @@ var Bio = (function () {
    · 웹에서는 이 객체가 없으므로 구매 버튼이 열리지 않고 가격 안내만 보여 준다.
    ============================================================ */
 var PRO_PLANS = [
-  { id: 'com.anna.muje.pro.monthly', key: 'monthly', name: '월 구독', price: '2,900원', per: '매월 결제' },
-  { id: 'com.anna.muje.pro.yearly', key: 'yearly', name: '연 구독', price: '19,000원', per: '연 1회 결제' },
-  { id: 'com.anna.muje.pro.lifetime', key: 'lifetime', name: '평생 소장', price: '14,900원', per: '1회 결제' }
+  { id: 'com.anna.muje.pro.monthly', key: 'monthly', name: '월 구독', price: '2,900원', per: '2주 무료 체험 후 매월 결제' },
+  { id: 'com.anna.muje.pro.yearly', key: 'yearly', name: '연 구독', price: '19,000원', per: '2주 무료 체험 후 연 1회 결제' },
+  { id: 'com.anna.muje.pro.lifetime', key: 'lifetime', name: '평생 소장', price: '14,900원', per: '1회 결제 · 무료 체험 없음' }
 ];
 var Store = (function () {
   function bridge() {
@@ -1021,6 +1027,55 @@ var Store = (function () {
   }
   return { available: available, purchase: purchase, restore: restore };
 })();
+
+/* ============================================================
+   v2 · 무료 체험(2주) 종료 알림 · 체험 종료 후 읽기 전용 정책
+   ------------------------------------------------------------
+   · 월·연 구독은 첫 14일 무료 체험 후 자동 결제된다(평생 소장은 무료 체험 없음).
+   · 체험 종료 2일 전 알림: iOS 래퍼(muje-native.js)가 @capacitor/local-notifications 를
+     연결하면 window.MujeReminder 가 정의되고, 그때만 실제로 예약한다. 웹에서는 예약하지 않는다.
+   · 체험이 끝나고 유효한 PRO가 없으면 '새 글 작성'만 잠근다(읽기 전용).
+     이미 쓴 기록·일정·일기·지출·사진의 열람·검색·백업/CSV 내보내기는 항상 열려 있다.
+     웹(PWA)은 구독 개념이 없으므로 잠그지 않는다(Store.available() === false).
+   ============================================================ */
+var TRIAL_DAYS = 14;
+var TRIAL_REMIND_DAYS = 2;
+var TrialReminder = (function () {
+  function bridge() {
+    if (window.MujeReminder && typeof window.MujeReminder.schedule === 'function') return window.MujeReminder;
+    return null;
+  }
+  function available() { return !!bridge(); }
+  function schedule(endAt) {
+    var b = bridge();
+    if (!b) return Promise.resolve({ ok: false, code: 'unavailable' });
+    try {
+      return Promise.resolve(b.schedule(endAt)).then(function (r) { return r || { ok: false }; })
+        .catch(function (e) { return { ok: false, code: 'error', message: String((e && e.message) || e) }; });
+    } catch (e) { return Promise.resolve({ ok: false, code: 'error' }); }
+  }
+  function cancel() {
+    var b = bridge();
+    if (!b || typeof b.cancel !== 'function') return Promise.resolve({ ok: false, code: 'unavailable' });
+    try {
+      return Promise.resolve(b.cancel()).then(function (r) { return r || { ok: true }; })
+        .catch(function () { return { ok: false, code: 'error' }; });
+    } catch (e) { return Promise.resolve({ ok: false, code: 'error' }); }
+  }
+  return { available: available, schedule: schedule, cancel: cancel };
+})();
+
+/* 무료 체험 종료 후 읽기 전용 판단 (StoreKit 2 entitlement 연결 대비 훅) */
+function isTrialExpiredReadOnly() {
+  if (!session || session.decoy) return false;
+  if (!Store.available()) return false;            // 웹에서는 잠그지 않음
+  var s = session.settings || {};
+  if (s.pro) return false;                          // 유효한 PRO(구독·평생)면 작성 가능
+  var endAt = Number(s.trialEndsAt || 0);
+  return !!endAt && endAt <= Date.now();            // 체험 기간이 지났고 PRO가 없음 → 읽기 전용
+}
+function canCreateNewEntry() { return !isTrialExpiredReadOnly(); }
+function trialRemindOn() { return !(session && session.settings && session.settings.trialReminder === false); }
 
 /* ============================================================
    v2 · 통합 검색 (로컬 JS만 사용 · 오프라인)
@@ -1379,7 +1434,7 @@ function openCloudBackupSheet() {
       '</ul>' +
       '<h3>PRO 요금 (예정)</h3>' +
       '<ul>' +
-        '<li>월 구독 2,900원 · 연 구독 19,000원 · 평생 소장 14,900원</li>' +
+        '<li>월 구독 2,900원 · 연 구독 19,000원 (첫 2주 무료 체험 후 자동 결제) · 평생 소장 14,900원 (1회 결제 · 무료 체험 없음)</li>' +
         '<li>클라우드 사진 백업은 월·연 구독 전용입니다.</li>' +
       '</ul>' +
       '<h3>지금 쓸 수 있는 백업</h3>' +
@@ -1399,7 +1454,10 @@ function buyPro(productId) {
     if (!session) return;
     if (r && r.ok) {
       session.settings.pro = true; session.settings.proPlan = productId;
+      var isSub = productId !== PRO_PLANS[2].id;
+      session.settings.trialEndsAt = isSub ? (Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000) : 0;
       writeData(session.uid, 'settings', session.settings);
+      if (isSub) syncTrialReminder(); else TrialReminder.cancel();
       closeSheets();
       renderTab();
       toast((plan ? plan.name : 'PRO') + ' 구매가 완료되었습니다');
@@ -1416,6 +1474,7 @@ function restorePro() {
     if (r && r.ok) {
       session.settings.pro = !!r.pro; session.settings.proPlan = r.productId || session.settings.proPlan || '';
       writeData(session.uid, 'settings', session.settings);
+      syncTrialReminder();
       closeSheets();
       renderTab();
       toast(r.pro ? 'PRO 구매를 복원했습니다' : '복원할 구매가 없습니다');
@@ -1423,6 +1482,74 @@ function restorePro() {
       toast('구매 복원을 하지 못했습니다');
     }
   });
+}
+function syncTrialReminder() {
+  if (!session || session.decoy) return;
+  if (!TrialReminder.available()) return;
+  var endAt = Number(session.settings.trialEndsAt || 0);
+  if (!endAt) return; // 체험 기록이 없으면 예약·취소할 것도 없다
+  if (trialRemindOn() && endAt > Date.now()) TrialReminder.schedule(endAt);
+  else TrialReminder.cancel();
+}
+function trialReminderSheetHTML() {
+  if (TrialReminder.available()) {
+    return trialRemindOn()
+      ? '체험 종료 2일 전에 iOS 알림으로 미리 알려 드립니다 · 설정에서 끌 수 있음'
+      : '체험 종료 2일 전 알림이 꺼져 있습니다 · 설정 → 체험 종료 알림에서 켤 수 있음';
+  }
+  return '체험 종료 2일 전 알림은 iOS 앱에서 받을 수 있습니다 (기기 로컬 알림 · 설정에서 끄기 가능)';
+}
+function trialReminderNoteHTML() {
+  if (TrialReminder.available()) {
+    return trialRemindOn()
+      ? '무료 체험이 끝나기 2일 전에 알려 드립니다 · 체험 기간 안에 해지하면 0원'
+      : '무료 체험 종료 알림을 껐습니다 · 체험 기간 안에 해지하면 0원';
+  }
+  return '체험 종료 2일 전 알림은 iOS 앱에서만 받을 수 있습니다 · 웹에서는 알림이 가지 않습니다';
+}
+function openTrialReminderGuideSheet() {
+  var html = '<div class="doc">' +
+    '<p>무료 체험 종료 알림은 <b>iOS 앱</b>에서만 동작합니다.<br>웹 브라우저에서는 알림을 보내지 않습니다.</p>' +
+    '<h3>iOS 앱에서</h3>' +
+    '<p>월·연 구독을 시작하면 <b>무료 체험이 끝나기 2일 전</b>에 기기 안의 로컬 알림으로 미리 알려 드립니다. 알림 문구는 “무제 PRO 무료 체험이 이틀 뒤 종료됩니다. 계속 이용하지 않으시면 설정 &gt; 구독에서 언제든 해지할 수 있어요.”입니다.</p>' +
+    '<h3>이렇게 동작해요</h3>' +
+    '<ul>' +
+      '<li>알림은 iPhone 안에서만 예약되며, 무제 서버로 보내는 정보는 없습니다.</li>' +
+      '<li>알림을 누르면 App Store 구독 관리 화면이 열립니다.</li>' +
+      '<li>설정에서 이 알림을 끄면 예약이 바로 취소됩니다. 해지는 Apple 설정 → 구독에서 직접 해야 합니다.</li>' +
+    '</ul>' +
+  '</div>' +
+  '<div class="sheet-actions single"><button class="btn-ghost" type="button" data-sheet-close>확인</button></div>';
+  openSheet('체험 종료 알림', html);
+}
+function toggleTrialReminder() {
+  if (!session || session.decoy) return;
+  if (!TrialReminder.available()) { openTrialReminderGuideSheet(); return; }
+  var on = !trialRemindOn();
+  session.settings.trialReminder = on;
+  writeData(session.uid, 'settings', session.settings);
+  syncTrialReminder();
+  renderTab();
+  toast(on ? '체험 종료 2일 전 알림을 켰습니다' : '체험 종료 알림을 껐습니다');
+}
+function openReadOnlySheet() {
+  var endAt = (session && session.settings && session.settings.trialEndsAt) ? Number(session.settings.trialEndsAt) : 0;
+  var endLabel = '';
+  if (endAt) {
+    var ed = new Date(endAt);
+    endLabel = '<p class="sheet-note">무료 체험 종료일: ' + esc(fmtDateKo(ymdOf(ed.getFullYear(), ed.getMonth(), ed.getDate()))) + '</p>';
+  }
+  var html = '<div class="doc">' +
+    '<p><b>2주 무료 체험이 끝나</b> 지금은 새 기록·일정·일기·지출을 추가할 수 없습니다.</p>' +
+    '<p>이미 쓴 기록·일정·일기·지출·사진은 <b>언제든 열람·검색·백업 내보내기(전체 백업·CSV)</b>할 수 있습니다. 기존 데이터는 그대로 이 기기에 남아 있습니다.</p>' +
+    endLabel +
+    '<p>다시 새로 쓰려면 「무제」 PRO를 구독하거나 평생 소장을 구매해 주세요.</p>' +
+  '</div>' +
+  '<div class="sheet-actions">' +
+    '<button class="btn-ghost" type="button" data-sheet-close>닫기</button>' +
+    '<button class="btn-primary" type="button" data-act="readonly-open-pro">PRO 보기</button>' +
+  '</div>';
+  openSheet('읽기 전용 안내', html);
 }
 
 /* ============================================================
@@ -1748,7 +1875,7 @@ async function startSession(uid, decoy) {
   session = { uid: uid, username: acc.username, decoy: !!decoy, autoLock: autoLock, settings: settings, data: data, media: media };
   LS.setItem('muje_last_uid', uid);
   ui.search = ''; ui.tagFilter = ''; ui.calView = 'list'; ui.gq = ''; ui.gcat = 'all';
-  refreshBioInfo();
+  refreshBioInfo(); syncTrialReminder();
   currentTab = 'calendar';
   var t = new Date();
   ui.calY = t.getFullYear(); ui.calM = t.getMonth(); ui.selDate = todayYMD();
@@ -2313,7 +2440,9 @@ function renderSettings(c) {
       ) +
       '<div class="sec-label">「무제」</div>' +
       '<div class="group">' +
-        '<button class="srow" type="button" data-act="open-pro"><span>「무제」 PRO</span><span class="srow-val">안내</span></button>' +
+        '<button class="srow" type="button" data-act="open-pro"><span>「무제」 PRO</span><span class="srow-val">' + (isTrialExpiredReadOnly() ? '읽기 전용' : (s.pro ? '이용 중' : '2주 무료 체험')) + '</span></button>' +
+        '<button class="srow" type="button" data-act="toggle-trial-reminder" id="row-trial-reminder"><span>체험 종료 알림</span><span class="switch' + (trialRemindOn() ? ' on' : '') + (TrialReminder.available() ? '' : ' dim') + '" id="sw-trial-reminder" aria-hidden="true"><i></i></span></button>' +
+        '<div class="group-note" id="trial-reminder-note">' + trialReminderNoteHTML() + '</div>' +
         '<button class="srow" type="button" data-act="open-privacy"><span>개인정보처리방침</span><span class="srow-val">초안</span></button>' +
       '</div>' +
       '<div class="sec-label">계정</div>' +
@@ -2382,6 +2511,7 @@ function actionsHTML(isNew, withDelete) {
 function openNoteEditor(noteId, presetDate) {
   if (!session) return;
   var isNew = !noteId;
+  if (isNew && !canCreateNewEntry()) { openReadOnlySheet(); return; }
   var existing = isNew ? null : findItem('note', noteId);
   if (!isNew && !existing) return;
   var decoy = session.decoy;
@@ -2462,6 +2592,7 @@ function openNoteEditor(noteId, presetDate) {
 function openEventEditor(id, presetDate) {
   if (!session) return;
   var isNew = !id;
+  if (isNew && !canCreateNewEntry()) { openReadOnlySheet(); return; }
   var ev = isNew ? null : findItem('event', id);
   if (!isNew && !ev) return;
   var date = ev ? ev.date : (presetDate || ui.selDate || todayYMD());
@@ -2520,6 +2651,7 @@ function openEventEditor(id, presetDate) {
 function openDiaryEditor(id, presetDate) {
   if (!session) return;
   var isNew = !id;
+  if (isNew && !canCreateNewEntry()) { openReadOnlySheet(); return; }
   var d = isNew ? null : findItem('diary', id);
   if (!isNew && !d) return;
   var state = { mood: d ? (d.mood || '') : '' };
@@ -2582,6 +2714,7 @@ function openDiaryEditor(id, presetDate) {
 function openExpenseEditor(id, presetDate) {
   if (!session) return;
   var isNew = !id;
+  if (isNew && !canCreateNewEntry()) { openReadOnlySheet(); return; }
   var e = isNew ? null : findItem('expense', id);
   if (!isNew && !e) return;
   var state = { type: e ? (e.type === 'income' ? 'income' : 'expense') : 'expense', category: e ? (e.category || '기타') : '식비' };
@@ -2760,6 +2893,7 @@ function setAutoLock(v) {
 }
 function openQuickAddSheet() {
   if (!session) return;
+  if (!canCreateNewEntry()) { openReadOnlySheet(); return; }
   var date = ui.selDate || todayYMD();
   var opts = [['note', '기록', 'notes'], ['event', '일정', 'calendar'], ['diary', '일기', 'diary'], ['expense', '지출', 'expense']];
   var html = '<p class="sheet-desc">' + esc(fmtDateKo(date)) + ' 날짜로 작성합니다.</p>' +
@@ -3032,25 +3166,28 @@ async function applyBackup(payload, photos, mode) {
 function openProSheet() {
   var storeOn = Store.available();
   function planRow(o) {
-    var inner = '<div class="plan-info"><div class="plan-name">' + o.name + (o.rec ? '<span class="rec">추천</span>' : '') + '</div><div class="plan-sub">' + o.sub + '</div></div>' +
+    var inner = '<div class="plan-info"><div class="plan-name">' + o.name + (o.trial ? '<span class="rec trial">2주 무료 체험</span>' : '') + (o.rec ? '<span class="rec">추천</span>' : '') + '</div><div class="plan-sub">' + o.sub + '</div></div>' +
       '<div class="plan-price">' + o.price + (o.per ? '<span>' + o.per + '</span>' : '') + '</div>';
     if (!o.product) return '<div class="plan-row">' + inner + '</div>';
     return '<button class="plan-row' + (o.rec ? ' featured' : '') + '" type="button" ' + (storeOn ? 'data-act="pro-buy" data-product="' + o.product + '"' : 'disabled') + '>' + inner + '</button>';
   }
   var rows =
     planRow({ name: '무료', sub: '캘린더·기록·일정·일기·지출 기본 · 통합 검색 · 월간 요약<br>4자리 암호 · 화면 보호 · 로컬 백업·복원', price: '0원' }) +
-    planRow({ name: '월 구독', sub: '보조 암호 · 클라우드 자동 백업(추후 오픈)<br>클라우드 사진 백업 포함', price: '2,900원', per: '매월 결제', product: PRO_PLANS[0].id }) +
-    planRow({ name: '연 구독', sub: '월 구독과 동일 · 월 1,583원꼴 · 약 45% 할인', price: '19,000원', per: '연 1회 결제', rec: true, product: PRO_PLANS[1].id }) +
-    planRow({ name: '평생 소장', sub: '보조 암호 · 평생 로컬 기능 확장<br><span class="plan-excl">클라우드 사진 백업은 월·연 구독 전용</span>', price: '14,900원', per: '1회 결제', product: PRO_PLANS[2].id });
+    planRow({ name: '월 구독', trial: true, sub: '2주 무료 체험 후 자동 결제<br>보조 암호 · 클라우드 자동 백업(추후 오픈) · 클라우드 사진 백업', price: '2,900원', per: '매월 결제', product: PRO_PLANS[0].id }) +
+    planRow({ name: '연 구독', trial: true, rec: true, sub: '2주 무료 체험 후 자동 결제 · 월 구독과 동일<br>월 1,583원꼴 · 약 45% 할인', price: '19,000원', per: '연 1회 결제', product: PRO_PLANS[1].id }) +
+    planRow({ name: '평생 소장', sub: '1회 구매 · 무료 체험 없음<br>보조 암호 · 평생 로컬 기능 확장<br><span class="plan-excl">클라우드 사진 백업은 월·연 구독 전용</span>', price: '14,900원', per: '1회 결제', product: PRO_PLANS[2].id });
   var html =
-    '<div class="pro-hero"><h3>「무제」 PRO</h3><p>출시 첫날부터 PRO를 유료로 판매합니다 · 초기 출시가 기준</p></div>' +
+    '<div class="pro-hero"><h3>「무제」 PRO</h3><p>출시 첫날부터 PRO 판매 · 월·연 구독은 첫 2주 무료 체험 후 자동 결제</p></div>' +
+    '<div class="pro-trial"><b>2주 무료 체험</b> 후 월 2,900원 / 연 19,000원 자동 결제<br>체험 기간(14일) 안에 해지하면 0원 · 평생 소장 14,900원은 1회 구매(무료 체험 제외)</div>' +
     '<div class="plan-list">' + rows + '</div>' +
     (storeOn
       ? '<button class="btn-text" type="button" data-act="pro-restore">구매 복원</button>' +
-        '<p class="pro-note">결제는 App Store 인앱 결제로 진행됩니다. 구독은 결제 후 App Store 설정에서 언제든 해지할 수 있고, 해지하면 현재 구독 기간이 끝날 때까지 유지됩니다. 클라우드 자동 백업은 추후 업데이트로 열립니다.</p>'
+        '<p class="pro-note">결제는 App Store 인앱 결제로 진행됩니다. 구독은 결제 후 App Store 설정에서 언제든 해지할 수 있고, 해지하면 현재 구독 기간이 끝날 때까지 유지됩니다. 체험 기간 안에 해지하면 요금이 청구되지 않습니다. 무료 체험은 이전에 무료 체험을 하지 않은 Apple 계정에 한 번 제공됩니다. 클라우드 자동 백업은 추후 업데이트로 열립니다.</p>'
       : '<button class="btn-primary" type="button" disabled>App Store 인앱 결제는 iOS 앱에서 열립니다</button>' +
-        '<p class="pro-note">출시 첫날부터 유료로 판매합니다. 결제는 iOS 앱의 App Store 인앱 결제로 진행되며, 클라우드 자동 백업은 추후 업데이트로 열립니다. 구독은 App Store 설정에서 언제든 해지할 수 있습니다.</p>') +
-    '<p class="pro-legal"><a href="terms.html">이용약관 (EULA)</a> · <a href="privacy.html">개인정보처리방침</a><br>구독은 해지하기 전까지 자동으로 갱신됩니다.</p>' +
+        '<p class="pro-note">월·연 구독은 iOS 앱에서 첫 2주 무료 체험 후 자동 결제됩니다(체험 기간 안에 해지하면 0원 · 이전에 무료 체험을 하지 않은 Apple 계정에 한 번). 결제는 iOS 앱의 App Store 인앱 결제로 진행되며, 클라우드 자동 백업은 추후 업데이트로 열립니다. 구독은 App Store 설정에서 언제든 해지할 수 있습니다.</p>') +
+    '<div class="pro-policy"><b>기록은 그대로</b> — 2주 무료 체험이 끝나도 기존에 쓴 기록·일정·일기·지출·사진은 언제든 열람·검색·백업 내보내기할 수 있고, 새 글 작성만 잠깁니다.</div>' +
+    '<p class="pro-remind">' + trialReminderSheetHTML() + '</p>' +
+    '<p class="pro-legal"><a href="terms.html">이용약관 (EULA)</a> · <a href="privacy.html">개인정보처리방침</a><br>구독은 해지하기 전까지 자동으로 갱신됩니다. 무료 체험은 체험 기간이 끝나기 24시간 전까지 해지하지 않으면 자동으로 결제됩니다.</p>' +
     '<p class="pro-dev">개발자 안나</p>';
   openSheet('PRO 안내', html);
 }
@@ -3145,6 +3282,8 @@ document.addEventListener('click', function (e) {
     case 'open-cloud-backup': openCloudBackupSheet(); break;
     case 'pro-buy': buyPro(t.dataset.product); break;
     case 'pro-restore': restorePro(); break;
+    case 'toggle-trial-reminder': toggleTrialReminder(); break;
+    case 'readonly-open-pro': closeSheets(); openProSheet(); break;
     case 'export-expense-csv': exportExpenseCsv(); break;
     case 'quick-add': {
       var qsh = t.closest ? t.closest('.sheet-backdrop') : null;
@@ -3363,13 +3502,16 @@ window.__muje = {
   version: 2,
   sha256Fallback: sha256Fallback,
   sha256Hex: sha256Hex,
-  getSession: function () { return session ? { uid: session.uid, decoy: session.decoy, autoLock: session.autoLock, pro: !!(session.settings && session.settings.pro), biometric: !!(session.settings && session.settings.biometric) } : null; },
+  getSession: function () { return session ? { uid: session.uid, decoy: session.decoy, autoLock: session.autoLock, pro: !!(session.settings && session.settings.pro), biometric: !!(session.settings && session.settings.biometric), trialReminder: !(session.settings && session.settings.trialReminder === false), trialEndsAt: (session.settings && session.settings.trialEndsAt) || 0, readOnly: isTrialExpiredReadOnly() } : null; },
   getGuard: loadGuard,
   getUi: function () { return { tab: currentTab, calView: ui.calView, calY: ui.calY, calM: ui.calM, gq: ui.gq, gcat: ui.gcat }; },
   search: function (q, cat) { return searchRecords(q, cat || 'all').map(function (r) { return { kind: r.kind, id: r.item.id, date: r.date }; }); },
   monthSummary: function (y, m1) { return session ? monthStats(y, (Number(m1) || 1) - 1) : null; },
   bio: Bio,
   store: { available: function () { return Store.available(); } },
+  trialReminder: TrialReminder,
+  canCreateNewEntry: canCreateNewEntry,
+  isTrialExpiredReadOnly: isTrialExpiredReadOnly,
   bioInfo: function () { return { checked: bioInfo.checked, native: bioInfo.native, usable: bioInfo.usable }; }
 };
 
