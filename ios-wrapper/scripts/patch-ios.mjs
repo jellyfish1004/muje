@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WRAPPER = path.resolve(__dirname, '..');
-const APP = path.join(WRAPPER, 'App');
+const APP = path.join(WRAPPER, 'ios', 'App');
 const INFO = path.join(APP, 'App', 'Info.plist');
 const PBX = path.join(APP, 'App.xcodeproj', 'project.pbxproj');
 const ASSETS = path.join(APP, 'App', 'Assets.xcassets');
