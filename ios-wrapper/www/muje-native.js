@@ -1,5 +1,5 @@
 /*!
- * muje-native.js — 「무제(MUJE)」 iOS(Capacitor) 네이티브 브리지 · v2.0.0
+ * muje-native.js — 「무제(MUJE)」 iOS(Capacitor) 네이티브 브리지 · v2.1.0
  *
  * · github.io 웹앱(브라우저)에서는 아무 일도 하지 않는다 (Capacitor.isNativePlatform() === false).
  * · iOS 앱(com.anna.muje)에서만 아래를 얹는다. 앱 본체(index.html)는 한 줄도 바꾸지 않고
@@ -200,7 +200,8 @@
             notifications: [{
               id: NOTIF_ID_TRIAL,
               title: '무제 PRO 무료 체험 종료 안내',
-              body: '무제 PRO 무료 체험이 이틀 뒤 종료됩니다. 계속 이용하지 않으시면 설정 > 구독에서 언제든 해지할 수 있어요.',
+              body: '무제 PRO 무료 체험이 이틀 뒤 종료됩니다. 유료 결제를 원하지 않으시면 그 전에 설정 > 구독에서 꼭 해지해 주세요. 기간 내 해지 시 0원.',
+              sound: 'default',
               schedule: { at: new Date(at), allowWhileIdle: true },
               extra: { kind: 'trial-end', url: SUBS_URL }
             }]
@@ -278,7 +279,7 @@
   /* ---------- 7) 디버그용 표시 ---------- */
   try {
     window.__mujeNative = {
-      version: '2.0.0',
+      version: '2.1.0',
       plugins: Object.keys(P),
       biometric: !!window.MujeBiometric,
       store: !!window.MujeStore,

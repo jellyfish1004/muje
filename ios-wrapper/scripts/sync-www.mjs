@@ -42,9 +42,10 @@ for (const f of COPIES) {
 fs.copyFileSync(path.join(WRAPPER, BRIDGE), path.join(WWW, BRIDGE));
 
 // index.html 에 브리지 스크립트 1회 주입 (이미 있으면 건드리지 않음)
+// 주의: 파일 이름 문자열은 본문 주석에도 나오므로 반드시 <script> 태그 자체(BRIDGE_TAG)로 확인한다.
 const idxPath = path.join(WWW, 'index.html');
 let html = fs.readFileSync(idxPath, 'utf8');
-if (!html.includes(BRIDGE)) {
+if (!html.includes(BRIDGE_TAG)) {
   const pos = html.lastIndexOf('</body>');
   if (pos < 0) {
     console.error('[sync-www] index.html 에 </body> 가 없어 브리지를 넣지 못했습니다.');

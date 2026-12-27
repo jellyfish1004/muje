@@ -10,11 +10,13 @@
  *      - UIUserInterfaceStyle = Dark (검정·흰색 화면 고정)
  *      - UIViewControllerBasedStatusBarAppearance = true (@capacitor/status-bar 요구 사항)
  *      - UISupportedInterfaceOrientations = 세로(Portrait)만
+ *      - CFBundleDevelopmentRegion = ko · CFBundleLocalizations = ["ko"] (App Store 언어 표시: 영어 → 한국어)
+ *      - CFBundleShortVersionString = 2.1.0 (고정 문자열 — 워크플로의 MARKETING_VERSION 값과 무관하게 2.1.0으로 표기)
  *   2) AppIcon.appiconset/AppIcon-512@2x.png ← assets/appicon-1024.png (1024×1024, 알파 없음)
  *   3) Splash.imageset/splash-2732x2732*.png ← assets/splash-2732x2732.png
  *   4) App.xcodeproj/project.pbxproj
  *      - TARGETED_DEVICE_FAMILY = 1 (iPhone 전용 — iPad 스크린샷·레이아웃 요구 제거)
- *      - MARKETING_VERSION = 2.0.0
+ *      - MARKETING_VERSION = 2.1.0
  *
  * 참고: In-App Purchase capability(Project Target → Signing & Capabilities → + Capability → In-App Purchase)와
  *       RevenueCat API 키는 PAID_IAP_SETUP.md 의 "제출 전 네이티브 연결" 단계에서 채운다.
@@ -73,6 +75,14 @@ function setBool(x, key, val) {
   const re = new RegExp(`(${tag}\\s*)(<true/>|<false/>)`);
   return x.replace(re, `$1${b}`);
 }
+function setArray(x, key, values) {
+  const tag = `<key>${key}</key>`;
+  const body = '\t<array>\n' + values.map((v) => `\t\t<string>${esc(v)}</string>\n`).join('') + '\t</array>\n';
+  if (!x.includes(tag)) return ins(x, `\t${tag}\n${body}`);
+  const re = new RegExp(`(${tag}\\s*)<array>[\\s\\S]*?</array>`);
+  if (!re.test(x)) return x; // 이미 다른 타입이면 그대로 둠
+  return x.replace(re, `$1<array>\n` + values.map((v) => `\t\t<string>${esc(v)}</string>\n`).join('') + '\t</array>');
+}
 
 let next = xml;
 next = setString(next, 'NSFaceIDUsageDescription', '무제 잠금을 Face ID로 풀 때 사용합니다. 얼굴 정보는 기기 안에서만 확인하며 앱은 저장하지 않습니다.');
@@ -80,6 +90,9 @@ next = setString(next, 'NSPhotoLibraryUsageDescription', '기록에 사진을 �
 next = setBool(next, 'ITSAppUsesNonExemptEncryption', false);
 next = setString(next, 'UIUserInterfaceStyle', 'Dark');
 next = setBool(next, 'UIViewControllerBasedStatusBarAppearance', true);
+next = setString(next, 'CFBundleDevelopmentRegion', 'ko');
+next = setArray(next, 'CFBundleLocalizations', ['ko']);
+next = setString(next, 'CFBundleShortVersionString', '2.1.0');
 const ORNT_ALL = /(<key>UISupportedInterfaceOrientations(?:~ipad)?<\/key>\s*<array>)([\s\S]*?)(<\/array>)/g;
 next = next.replace(ORNT_ALL, '$1\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t$3');
 if (next !== xml) { fs.writeFileSync(INFO, next, 'utf8'); changed.push('Info.plist'); }
@@ -106,7 +119,7 @@ if (fs.existsSync(SPLASH_DIR)) {
 let pbx = fs.readFileSync(PBX, 'utf8');
 let nextPbx = pbx
   .replace(/TARGETED_DEVICE_FAMILY = "1,2";/g, 'TARGETED_DEVICE_FAMILY = 1;')
-  .replace(/MARKETING_VERSION = 1\.0;/g, 'MARKETING_VERSION = 2.0.0;');
+  .replace(/MARKETING_VERSION = [^;]+;/g, 'MARKETING_VERSION = 2.1.0;');
 if (nextPbx !== pbx) { fs.writeFileSync(PBX, nextPbx, 'utf8'); changed.push('project.pbxproj'); }
 
 console.log(changed.length ? `[patch-ios] 적용: ${changed.join(', ')}` : '[patch-ios] 이미 모두 적용되어 있습니다');

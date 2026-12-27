@@ -275,6 +275,8 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;}
 .seg{padding:9px 0; border-radius:8px; font-size:12.5px; color:#8A8A8A; text-align:center;}
 .seg.active{background:#fff; color:#000; font-weight:700;}
 .group-note{font-size:11px; color:#5E5E5E; padding:11px 16px 13px; line-height:1.55; border-top:1px solid #191919;}
+.trial-info{background:#0D0D0D; color:#C9C9C9; font-size:12px; line-height:1.6; padding:12px 16px 13px; border-bottom:1px solid #191919;}
+.trial-info b{color:#fff; font-weight:700; white-space:nowrap;}
 .settings-note{font-size:11px; color:#444; text-align:center; margin:22px 0 6px; line-height:1.6;}
 
 /* ---------- sheets ---------- */
@@ -420,7 +422,14 @@ button.plan-row:disabled{opacity:.68; cursor:default;}
 button.plan-row:active{background:#181818;}
 .pro-legal{font-size:11px; color:#5E5E5E; line-height:1.65; margin:12px 0 0; text-align:center;}
 .pro-legal a{color:#9A9A9A; text-decoration:underline;}
-.pro-trial{margin:0 0 12px; padding:11px 13px; border-radius:12px; background:#111; border:1px solid #262626; font-size:11.5px; color:#B5B5B5; line-height:1.65; text-align:center;}
+.pro-trial{margin:0 0 12px; padding:14px 14px 12px; border-radius:14px; background:#141414; border:1px solid #fff; font-size:12px; color:#D0D0D0; line-height:1.6; text-align:center;}
+.pro-trial-head{display:flex; align-items:baseline; justify-content:center; gap:7px; margin-bottom:6px;}
+.pro-trial-head b{font-size:17px; font-weight:800; letter-spacing:-.01em; color:#fff; line-height:1.25;}
+.pro-trial-head span{font-size:10.5px; color:#B5B5B5; border:1px solid #3A3A3A; border-radius:999px; padding:2px 8px; white-space:nowrap;}
+.pro-trial-line{font-size:12.5px; color:#fff; font-weight:600; line-height:1.55;}
+.pro-trial-warn{margin-top:8px; padding:8px 10px; border-radius:10px; background:#000; border:1px solid #2E2E2E; font-size:12px; color:#D9D9D9; line-height:1.55;}
+.pro-trial-warn b{white-space:nowrap;}
+.pro-trial-fine{margin-top:8px; font-size:11px; color:#8A8A8A; line-height:1.55;}
 .pro-trial b{color:#fff; font-weight:700;}
 .plan-name .rec.trial{background:#262626; color:#fff; box-shadow:inset 0 0 0 1px #4A4A4A;}
 .pro-remind{font-size:11.5px; color:#9A9A9A; line-height:1.65; margin:0 0 12px; text-align:center;}
@@ -1511,7 +1520,7 @@ function openTrialReminderGuideSheet() {
   var html = '<div class="doc">' +
     '<p>무료 체험 종료 알림은 <b>iOS 앱</b>에서만 동작합니다.<br>웹 브라우저에서는 알림을 보내지 않습니다.</p>' +
     '<h3>iOS 앱에서</h3>' +
-    '<p>월·연 구독을 시작하면 <b>무료 체험이 끝나기 2일 전</b>에 기기 안의 로컬 알림으로 미리 알려 드립니다. 알림 문구는 “무제 PRO 무료 체험이 이틀 뒤 종료됩니다. 계속 이용하지 않으시면 설정 &gt; 구독에서 언제든 해지할 수 있어요.”입니다.</p>' +
+    '<p>월·연 구독을 시작하면 <b>무료 체험이 끝나기 2일 전</b>에 기기 안의 로컬 알림으로 미리 알려 드립니다. 알림 문구는 “무제 PRO 무료 체험이 이틀 뒤 종료됩니다. 유료 결제를 원하지 않으시면 그 전에 설정 &gt; 구독에서 꼭 해지해 주세요. 기간 내 해지 시 0원.”입니다.</p>' +
     '<h3>이렇게 동작해요</h3>' +
     '<ul>' +
       '<li>알림은 iPhone 안에서만 예약되며, 무제 서버로 보내는 정보는 없습니다.</li>' +
@@ -2441,7 +2450,8 @@ function renderSettings(c) {
       '<div class="sec-label">「무제」</div>' +
       '<div class="group">' +
         '<button class="srow" type="button" data-act="open-pro"><span>「무제」 PRO</span><span class="srow-val">' + (isTrialExpiredReadOnly() ? '읽기 전용' : (s.pro ? '이용 중' : '2주 무료 체험')) + '</span></button>' +
-        '<button class="srow" type="button" data-act="toggle-trial-reminder" id="row-trial-reminder"><span>체험 종료 알림</span><span class="switch' + (trialRemindOn() ? ' on' : '') + (TrialReminder.available() ? '' : ' dim') + '" id="sw-trial-reminder" aria-hidden="true"><i></i></span></button>' +
+        '<div class="group-note trial-info" id="trial-info-note"><b>월·연 구독 2주 무료 체험</b> · 종료 2일 전 앱 알림으로 미리 알려 드립니다 · 기간 내 해지 시 0원<br>유료 결제를 원하지 않으시면 체험 기간이 끝나기 전에 <b>설정 &gt; 구독</b>에서 꼭 해지해 주세요</div>' +
+        '<button class="srow" type="button" data-act="toggle-trial-reminder" id="row-trial-reminder"><span>체험 종료 알림<em class="srow-em">2일 전</em></span><span class="switch' + (trialRemindOn() ? ' on' : '') + (TrialReminder.available() ? '' : ' dim') + '" id="sw-trial-reminder" aria-hidden="true"><i></i></span></button>' +
         '<div class="group-note" id="trial-reminder-note">' + trialReminderNoteHTML() + '</div>' +
         '<button class="srow" type="button" data-act="open-privacy"><span>개인정보처리방침</span><span class="srow-val">초안</span></button>' +
       '</div>' +
@@ -3178,7 +3188,13 @@ function openProSheet() {
     planRow({ name: '평생 소장', sub: '1회 구매 · 무료 체험 없음<br>보조 암호 · 평생 로컬 기능 확장<br><span class="plan-excl">클라우드 사진 백업은 월·연 구독 전용</span>', price: '19,900원', per: '1회 결제', product: PRO_PLANS[2].id });
   var html =
     '<div class="pro-hero"><h3>「무제」 PRO</h3><p>출시 첫날부터 PRO 판매 · 월·연 구독은 첫 2주 무료 체험 후 자동 결제</p></div>' +
-    '<div class="pro-trial"><b>2주 무료 체험</b> 후 월 1,900원 / 연 12,900원 자동 결제<br>체험 기간(14일) 안에 해지하면 0원 · 평생 소장 19,900원은 1회 구매(무료 체험 제외)</div>' +
+    '<div class="pro-trial" id="pro-trial-box">' +
+      '<div class="pro-trial-head"><b>2주 무료 체험</b><span>월·연 구독</span></div>' +
+      '<div class="pro-trial-line">종료 2일 전 앱 알림으로 미리 알려 드립니다</div>' +
+      '<div class="pro-trial-line">기간 내 해지 시 0원</div>' +
+      '<div class="pro-trial-warn">유료 결제를 원하지 않으시면 체험 기간이 끝나기 전에 <b>설정 &gt; 구독</b>에서 꼭 해지해 주세요</div>' +
+      '<div class="pro-trial-fine">2주 무료 체험 후 월 1,900원 / 연 12,900원 자동 결제<br>체험 기간(14일) 안에 해지하면 0원 · 평생 소장 19,900원은 1회 구매(무료 체험 제외)</div>' +
+    '</div>' +
     '<div class="plan-list">' + rows + '</div>' +
     (storeOn
       ? '<button class="btn-text" type="button" data-act="pro-restore">구매 복원</button>' +
