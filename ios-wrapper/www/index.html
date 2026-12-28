@@ -396,6 +396,18 @@ mark.hl{background:#fff; color:#000; border-radius:3px; padding:0 2px; font-weig
 .cloud-title{font-size:14.5px; font-weight:600; display:flex; align-items:baseline; flex-wrap:wrap; gap:6px;}
 .cloud-soon{font-size:11px; font-weight:500; color:#9A9A9A;}
 .cloud-desc{font-size:12.5px; color:#8A8A8A; line-height:1.65; margin:7px 0 12px;}
+.cloud-actions{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;}
+.cloud-actions .btn-mini{flex:1; justify-content:center;}
+.cloud-state{font-size:12.5px; color:#C9C9C9; line-height:1.65; margin:6px 0 0;}
+.cloud-err-line{font-size:12.5px; color:#FFFFFF; font-weight:600; line-height:1.6; margin:6px 0 0;}
+.cloud-link{display:inline; background:none; border:0; padding:0; color:#FFFFFF; font-size:12.5px; font-weight:600; text-decoration:underline;}
+.cloud-switch-row{display:flex; align-items:center; justify-content:space-between; width:100%; padding:14px 16px; font-size:14.5px; text-align:left; border-bottom:1px solid #191919;}
+.cloud-switch-row:last-child{border-bottom:0;}
+.cloud-stack{display:flex; flex-direction:column; gap:8px;}
+.apple-btn{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; background:#FFFFFF; color:#000000; font-weight:700; font-size:15px; border-radius:14px; padding:15px 16px;}
+.apple-btn:active{background:#DADADA;}
+.apple-btn:disabled{opacity:.45;}
+.apple-btn svg{width:16px; height:16px; fill:#000000; flex:none;}
 .sum-total{font-size:34px; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; line-height:1.15;}
 .sum-total .won{font-size:16px; font-weight:500; color:#9A9A9A; margin-left:3px; letter-spacing:0;}
 .sum-delta{display:inline-flex; align-items:center; gap:6px; margin-top:10px; font-size:12.5px; color:#C9C9C9; border:1px solid #2A2A2A; border-radius:999px; padding:5px 11px; background:#0A0A0A; line-height:1.45;}
@@ -1034,7 +1046,15 @@ var Store = (function () {
         .catch(function (e) { return { ok: false, code: 'error', message: String((e && e.message) || e) }; });
     } catch (e) { return Promise.resolve({ ok: false, code: 'error' }); }
   }
-  return { available: available, purchase: purchase, restore: restore };
+  function entitlement() {
+    var b = bridge();
+    if (!b || typeof b.entitlement !== 'function') return Promise.resolve({ ok: false, pro: false, productId: '' });
+    try {
+      return Promise.resolve(b.entitlement()).then(function (r) { return r || { ok: false, pro: false, productId: '' }; })
+        .catch(function () { return { ok: false, pro: false, productId: '' }; });
+    } catch (e) { return Promise.resolve({ ok: false, pro: false, productId: '' }); }
+  }
+  return { available: available, purchase: purchase, restore: restore, entitlement: entitlement };
 })();
 
 /* ============================================================
@@ -1431,29 +1451,555 @@ async function promptBioUnlock(seq) {
     }
   } finally { submittingBio = false; }
 }
+/* ============================================================
+   v2.2 · 클라우드 자동 백업 · Apple 로그인 · 클라우드 계정 삭제 (iOS 전용)
+   ------------------------------------------------------------
+   · window.MujeCloud (www/muje-cloud.js · firebase auth 번들 + Firestore REST) 가 있을 때만 동작.
+   · 로그인하지 않아도 모든 로컬 기능은 그대로. Apple 로그인은 '클라우드 백업 계정' 전용.
+   · 자동 백업(쓰기) = 2주 무료 체험·월/연 구독·평생 소장 모두(cloudEntitled).
+     복원(읽기)은 로그인한 사용자라면 체험·구독이 끝나도 언제든 허용.
+   · 글 기록(기록·일정·일기·지출·화면 보호)만 백업 — 사진은 이 기기에만 저장(전송 안 함).
+   · 보조(decoy) 세션에서는 클라우드 UI·동작 전부 숨김/무시.
+   ============================================================ */
+var CLOUD_DEBOUNCE_MS = 20000;
+var APPLE_SVG = '<svg viewBox="0 0 384 512" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>';
+var cloudUi = { ready: false, signedIn: false, uid: '', busy: false, signingIn: false, timer: null, dirty: false, subscribed: false };
+
+function cloudApi() { return window.MujeCloud || null; }
+function cloudAvailable() { var c = cloudApi(); return !!(c && c.available); }
+function cloudDefaultSettings() { return { uid: '', autoBackup: false, lastHash: '', lastBackupAt: 0, lastCounts: null, lastError: '' }; }
+function cloudSettings() {
+  if (!session || !session.settings) return null;
+  if (!session.settings.cloud || typeof session.settings.cloud !== 'object') session.settings.cloud = cloudDefaultSettings();
+  return session.settings.cloud;
+}
+function cloudSignedIn() {
+  var c = cloudApi();
+  if (!c || !c.available || !session || session.decoy) return false;
+  var cl = session.settings && session.settings.cloud;
+  return !!(cloudUi.signedIn && cloudUi.uid && cl && cl.uid === cloudUi.uid);
+}
+function cloudEntitled() {
+  var s = (session && session.settings) || {};
+  return !!s.pro || Number(s.trialEndsAt || 0) > Date.now();
+}
+function cloudErrText(code) {
+  switch (code) {
+    case 'offline': return '인터넷에 연결되어 있지 않아요. 연결되면 다시 시도할게요.';
+    case 'auth': return '다시 Apple 로그인해 주세요.';
+    case 'differentAccount': return '지금 로그인한 Apple 계정이 연결된 계정과 달라요. 삭제하지 않았어요.';
+    case 'tooBig': return '기록이 너무 많아 클라우드에 한 번에 담지 못했어요.';
+    case 'noBackup': return '복원할 클라우드 백업이 없어요.';
+    case 'corrupt': return '백업이 손상돼 복원할 수 없어요. 기존 데이터는 그대로예요.';
+    case 'busy': return '백업하는 중이에요. 잠시 후 다시 시도해 주세요.';
+    case 'unavailable': return '클라우드 자동 백업은 iOS 앱에서 열려요.';
+    case 'entitlement': return '2주 무료 체험을 시작하면 자동 백업을 켤 수 있어요.';
+    default: return '잠시 후 다시 시도해 주세요.';
+  }
+}
+function cloudErrShort(code) {
+  if (code === 'offline') return '인터넷 연결 확인';
+  if (code === 'auth') return '다시 Apple 로그인';
+  if (code === 'tooBig') return '기록이 너무 많아요';
+  return '잠시 후 다시 시도';
+}
+function cloudCountsText(c) {
+  c = c || {};
+  return '기록 ' + (c.notes || 0) + ' · 일정 ' + (c.events || 0) + ' · 일기 ' + (c.diaries || 0) + ' · 지출 ' + (c.expenses || 0);
+}
+function cloudValidatePayload(p) {
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return false;
+  var keys = ['notes', 'events', 'diaries', 'expenses'];
+  for (var i = 0; i < keys.length; i++) {
+    if (!Array.isArray(p[keys[i]])) return false;
+    for (var j = 0; j < p[keys[i]].length; j++) {
+      var it = p[keys[i]][j];
+      if (!it || typeof it !== 'object' || Array.isArray(it)) return false;
+    }
+  }
+  return true;
+}
+
+/* ---------- 상태·인증 흐름 ---------- */
+function cloudTeardown() {
+  if (cloudUi.timer) { clearTimeout(cloudUi.timer); cloudUi.timer = null; }
+  cloudUi.dirty = false;
+}
+function cloudResetUiState() {
+  cloudTeardown();
+  cloudUi.signedIn = false; cloudUi.uid = ''; cloudUi.ready = false;
+}
+function cloudOnAuthState(s) {
+  if (!session || session.decoy) return;
+  cloudUi.ready = true;
+  cloudUi.signedIn = !!(s && s.signedIn);
+  cloudUi.uid = (s && s.uid) || '';
+  cloudAfterState();
+}
+function cloudAfterState() {
+  if (!session || session.decoy) return;
+  var cl = cloudSettings();
+  if (cloudSignedIn() && cl && cl.autoBackup && cloudEntitled()) scheduleCloudBackup(2000);
+  if (currentTab === 'settings') renderTab();
+}
+function cloudInit() {
+  if (!session || session.decoy) return;
+  cloudSettings();
+  var c = cloudApi();
+  if (!c || !c.available) { cloudUi.ready = true; return; }
+  cloudUi.ready = true;
+  if (!cloudUi.subscribed && typeof c.onState === 'function') {
+    cloudUi.subscribed = true;
+    c.onState(cloudOnAuthState);
+  }
+  if (typeof c.restoreSession === 'function') {
+    Promise.resolve(c.restoreSession()).then(function (s) { if (s) cloudOnAuthState(s); }).catch(function () {});
+  }
+}
+function cloudInitIfNeeded() {
+  if (!session || session.decoy) return;
+  var c = cloudApi();
+  if (!c || !c.available) { cloudUi.ready = true; return; }
+  if (!cloudUi.subscribed || !cloudUi.ready) cloudInit();
+}
+
+/* ---------- 자동 백업 (20초 디바운스 · 해시 동일 시 생략) ---------- */
+function scheduleCloudBackup(delay) {
+  if (!session || session.decoy || !cloudSignedIn() || !cloudEntitled()) return;
+  var cl = cloudSettings();
+  if (!cl || !cl.autoBackup) return;
+  cloudUi.dirty = true;
+  if (cloudUi.timer) clearTimeout(cloudUi.timer);
+  var ms = (delay == null) ? CLOUD_DEBOUNCE_MS : Math.max(0, Number(delay) || 0);
+  cloudUi.timer = setTimeout(function () { cloudUi.timer = null; cloudBackupNow({ manual: false }); }, ms);
+}
+async function cloudBackupNow(opts) {
+  opts = opts || {};
+  var c = cloudApi();
+  if (!c || typeof c.saveBackup !== 'function' || !cloudSignedIn()) return { ok: false, code: 'unavailable' };
+  if (!cloudEntitled()) {
+    if (opts.manual) toast(cloudErrText('entitlement'));
+    return { ok: false, code: 'entitlement' };
+  }
+  if (cloudUi.busy) {
+    if (opts.manual) toast(cloudErrText('busy'));
+    return { ok: false, code: 'busy' };
+  }
+  cloudUi.busy = true;
+  if (cloudUi.timer) { clearTimeout(cloudUi.timer); cloudUi.timer = null; }
+  var s = session;
+  var uidAtStart = s.uid;
+  var cl = cloudSettings();
+  if (!cl) { cloudUi.busy = false; return { ok: false, code: 'unknown' }; }
+  try {
+    var payload = backupPayload();
+    var jsonStr = JSON.stringify(payload);
+    var hash = await sha256Hex(jsonStr);
+    if (cl.lastHash === hash && cl.lastBackupAt) {
+      cloudUi.dirty = false;
+      if (opts.manual) toast('변경된 내용이 없어요 · 마지막 백업 ' + fmtBackupStamp(cl.lastBackupAt));
+      if (session === s && currentTab === 'settings') renderTab();
+      return { ok: true, skipped: true };
+    }
+    var counts = { notes: payload.notes.length, events: payload.events.length, diaries: payload.diaries.length, expenses: payload.expenses.length };
+    var res = await c.saveBackup({ jsonStr: jsonStr, checksum: hash, counts: counts });
+    if (!res || !res.ok) {
+      cl.lastError = (res && res.code) || 'unknown';
+      if (accounts[uidAtStart]) writeData(uidAtStart, 'settings', s.settings);
+      if (opts.manual) toast(cloudErrText(cl.lastError));
+      if (session === s && currentTab === 'settings') renderTab();
+      return res || { ok: false, code: 'unknown' };
+    }
+    cl.lastHash = hash;
+    cl.lastBackupAt = res.at || Date.now();
+    cl.lastCounts = counts;
+    cl.lastError = '';
+    if (accounts[uidAtStart]) writeData(uidAtStart, 'settings', s.settings);
+    cloudUi.dirty = false;
+    if (opts.manual) toast('클라우드에 백업했어요 · 기록 ' + counts.notes + ' · 일정 ' + counts.events + ' · 일기 ' + counts.diaries + ' · 지출 ' + counts.expenses);
+    if (session === s && currentTab === 'settings') renderTab();
+    return res;
+  } catch (e) {
+    cl.lastError = 'unknown';
+    if (accounts[uidAtStart]) writeData(uidAtStart, 'settings', s.settings);
+    if (opts.manual) toast(cloudErrText('unknown'));
+    if (session === s && currentTab === 'settings') renderTab();
+    return { ok: false, code: 'unknown' };
+  } finally { cloudUi.busy = false; }
+}
+
+/* ---------- Apple 로그인 · 해제 ---------- */
+async function cloudDoSignIn(errEl) {
+  var c = cloudApi();
+  if (!c || !c.available || typeof c.signIn !== 'function') {
+    var tu = cloudErrText('unavailable');
+    if (errEl) errEl.textContent = tu; else toast(tu);
+    return { ok: false, code: 'unavailable' };
+  }
+  if (!session || session.decoy) return { ok: false, code: 'unavailable' };
+  if (cloudUi.signingIn) { if (errEl) errEl.textContent = cloudErrText('busy'); return { ok: false, code: 'busy' }; }
+  cloudUi.signingIn = true;
+  if (errEl) errEl.textContent = '';
+  try {
+    var r;
+    try { r = await c.signIn(); } catch (e) { r = { ok: false, code: 'unknown' }; }
+    if (!r || !r.ok) {
+      var code = (r && r.code) || 'unknown';
+      if (code !== 'cancel') {
+        var msg = cloudErrText(code);
+        if (errEl) errEl.textContent = msg; else toast(msg);
+      }
+      return r || { ok: false, code: 'unknown' };
+    }
+    await cloudAfterSignIn(r.uid);
+    return r;
+  } finally { cloudUi.signingIn = false; }
+}
+async function cloudAfterSignIn(uid) {
+  if (!session || session.decoy) return;
+  session.settings.cloud = Object.assign(cloudDefaultSettings(), { uid: uid, autoBackup: true });
+  writeData(session.uid, 'settings', session.settings);
+  cloudUi.signedIn = true; cloudUi.uid = uid; cloudUi.ready = true;
+  var c = cloudApi();
+  if (c && typeof c.ensureProfile === 'function') { try { await c.ensureProfile(); } catch (e) { /* ignore */ } }
+  var res = null;
+  if (c && typeof c.loadBackups === 'function') { try { res = await c.loadBackups(); } catch (e) { res = null; } }
+  if (!session || session.decoy) return;
+  var hasLocal = session.data.notes.length + session.data.events.length + session.data.diaries.length + session.data.expenses.length > 0;
+  closeSheets();
+  if (res && res.ok && (res.latest || res.prev)) {
+    openCloudRestoreSheet({ fromSignIn: true, hasLocal: hasLocal, metaRes: res });
+  } else if (cloudEntitled()) {
+    await cloudBackupNow({ manual: false });
+    toast('Apple 로그인 완료 · 자동 백업을 켰어요');
+  } else {
+    toast('Apple 로그인이 완료됐어요 · 2주 무료 체험을 시작하면 기록이 자동으로 백업돼요');
+  }
+  if (session && currentTab === 'settings') renderTab();
+}
+async function cloudDoSignOut() {
+  if (!session || session.decoy) return;
+  var ok = await confirmSheet({
+    title: 'Apple 로그인 해제',
+    message: '자동 백업을 끌까요? 클라우드에 저장된 백업은 그대로 남아요.\n다시 로그인하면 이어서 쓰거나 복원할 수 있어요.',
+    confirmText: '로그인 해제'
+  });
+  if (!ok || !session) return;
+  var c = cloudApi();
+  if (c && typeof c.signOut === 'function') { try { await c.signOut(); } catch (e) { /* ignore */ } }
+  if (!session) return;
+  cloudTeardown();
+  session.settings.cloud = cloudDefaultSettings();
+  writeData(session.uid, 'settings', session.settings);
+  cloudUi.signedIn = false; cloudUi.uid = '';
+  closeSheets();
+  renderTab();
+  toast('자동 백업을 껐어요 · 클라우드 백업은 그대로 남아 있어요');
+}
+function cloudToggleAuto() {
+  if (!session || session.decoy || !cloudSignedIn()) return;
+  var cl = cloudSettings();
+  cl.autoBackup = !cl.autoBackup;
+  writeData(session.uid, 'settings', session.settings);
+  if (cl.autoBackup) {
+    if (cloudEntitled()) { scheduleCloudBackup(500); toast('자동 백업을 켰어요'); }
+    else toast('2주 무료 체험을 시작하면 자동 백업을 켤 수 있어요');
+  } else {
+    cloudTeardown();
+    toast('자동 백업을 껐어요');
+  }
+  renderTab();
+  closeSheets();
+  openCloudAccountSheet();
+}
+async function cloudOverwriteLocal() {
+  if (!session || session.decoy || !cloudSignedIn()) return;
+  if (!cloudEntitled()) { toast(cloudErrText('entitlement')); return; }
+  var cl = cloudSettings();
+  cl.lastHash = ''; cl.lastBackupAt = 0; cl.lastCounts = null; cl.lastError = '';
+  writeData(session.uid, 'settings', session.settings);
+  closeSheets();
+  var r = await cloudBackupNow({ manual: true });
+  if (r && r.ok && session) renderTab();
+}
+
+/* ---------- 클라우드 계정 삭제 (App Store 5.1.1(v)) ---------- */
+async function cloudDoDelete(opts) {
+  opts = opts || {};
+  if (!session || session.decoy) return { ok: false, code: 'unavailable' };
+  var c = cloudApi();
+  if (!c || typeof c.deleteAccount !== 'function') return { ok: false, code: 'unavailable' };
+  var r;
+  try { r = await c.deleteAccount(); } catch (e) { r = { ok: false, code: 'unknown' }; }
+  if (r && r.ok) {
+    if (session) {
+      session.settings.cloud = cloudDefaultSettings();
+      writeData(session.uid, 'settings', session.settings);
+    }
+    cloudUi.signedIn = false; cloudUi.uid = ''; cloudTeardown();
+    if (!opts.silent) {
+      closeSheets();
+      renderTab();
+      toast('클라우드 계정과 백업을 삭제했어요');
+      openSheet('삭제 완료',
+        '<div class="doc"><p>클라우드 계정과 백업을 삭제했어요. <b>이 기기의 기록·사진은 그대로 남아 있어요.</b></p>' +
+        '<p class="sheet-note">Apple 계정의 무제 연결은 iPhone 설정 &gt; Apple 계정 &gt; Sign in with Apple에서 직접 끊을 수 있어요.</p></div>' +
+        '<div class="sheet-actions single"><button class="btn-ghost" type="button" data-sheet-close>확인</button></div>');
+    }
+  } else if (!opts.silent) {
+    var code = (r && r.code) || 'unknown';
+    if (code !== 'cancel') toast(cloudErrText(code));
+  }
+  return r || { ok: false, code: 'unknown' };
+}
+async function openCloudDeleteSheet() {
+  if (!session || session.decoy || !cloudSignedIn()) return null;
+  var ok = await confirmSheet({
+    title: '클라우드 계정 삭제',
+    message: 'Apple 로그인으로 연결된 클라우드 계정과 백업(최신·직전)을 삭제해요.\n이 기기의 기록·사진은 그대로 남아요. 되돌릴 수 없어요.\n기기 기록까지 지우려면 설정 → 계정 → 회원 탈퇴를 이용해 주세요.',
+    confirmText: '계정 삭제', danger: true
+  });
+  if (!ok) return null;
+  return cloudDoDelete();
+}
+
+/* ---------- 설정 화면 클라우드 카드 ---------- */
+function cloudCardHTML() {
+  if (!cloudAvailable()) {
+    return '<div class="cloud-card" id="cloud-card">' +
+      '<div class="cloud-title">클라우드 자동 백업</div>' +
+      '<p class="cloud-desc">Apple 로그인과 클라우드 자동 백업은 iOS 앱에서 열려요. 지금은 위의 로컬 백업을 쓸 수 있어요.</p>' +
+    '</div>';
+  }
+  var ent = cloudEntitled();
+  var cl = cloudSettings();
+  if (!cloudSignedIn()) {
+    return '<div class="cloud-card" id="cloud-card">' +
+      '<div class="cloud-title">클라우드 자동 백업</div>' +
+      '<p class="cloud-desc">Apple 로그인하고 내 기록 자동 백업 켜기 — 앱 삭제·기기 변경 시에도 유지</p>' +
+      '<p class="cloud-state">기록·일정·일기·지출을 Apple 계정에 안전하게 보관해요 · 사진은 이 기기에만 저장</p>' +
+      '<div class="cloud-actions"><button class="apple-btn" type="button" data-act="cloud-signin">' + APPLE_SVG + 'Apple로 로그인하고 자동 백업 켜기</button></div>' +
+      (ent ? '' : '<p class="cloud-state">2주 무료 체험·PRO 구독·평생 소장에 포함돼요 · <button class="cloud-link" type="button" data-act="cloud-open-pro">PRO 보기</button></p>') +
+    '</div>';
+  }
+  if (!ent) {
+    return '<div class="cloud-card" id="cloud-card">' +
+      '<div class="cloud-title">Apple 계정 연결됨</div>' +
+      '<p class="cloud-desc">2주 무료 체험을 시작하면 이 기록이 자동으로 백업돼요</p>' +
+      '<p class="cloud-state">사진은 이 기기에만 저장돼요</p>' +
+      '<div class="cloud-actions">' +
+        '<button class="btn-mini" type="button" data-act="cloud-open-pro">PRO 보기</button>' +
+        '<button class="btn-mini" type="button" data-act="cloud-restore">백업에서 복원</button>' +
+        '<button class="btn-mini" type="button" data-act="cloud-account">계정 관리</button>' +
+      '</div>' +
+    '</div>';
+  }
+  var on = !!cl.autoBackup;
+  var last = cl.lastBackupAt ? ('마지막 백업 ' + fmtBackupStamp(cl.lastBackupAt)) : '아직 백업하지 않았어요';
+  var cnt = cl.lastCounts ? cloudCountsText(cl.lastCounts) : '';
+  var errLine = cl.lastError ? '<p class="cloud-err-line">방금 백업하지 못했어요 (' + esc(cloudErrShort(cl.lastError)) + ') · <button class="cloud-link" type="button" data-act="cloud-retry">다시 시도</button></p>' : '';
+  return '<div class="cloud-card" id="cloud-card">' +
+    '<div class="cloud-title">클라우드 자동 백업 ' + (on ? '켜짐' : '꺼짐') + '</div>' +
+    '<p class="cloud-state">Apple 계정 연결됨 · ' + esc(last) + '</p>' +
+    (cnt ? '<p class="cloud-state">' + esc(cnt) + '</p>' : '') +
+    '<p class="cloud-state">사진은 이 기기에만 저장돼요</p>' +
+    errLine +
+    '<div class="cloud-actions">' +
+      '<button class="btn-mini" type="button" data-act="cloud-backup-now"' + (cloudUi.busy ? ' disabled' : '') + '>' + (cloudUi.busy ? '백업 중…' : '지금 백업') + '</button>' +
+      '<button class="btn-mini" type="button" data-act="cloud-restore">백업에서 복원</button>' +
+      '<button class="btn-mini" type="button" data-act="cloud-account">계정 관리</button>' +
+    '</div>' +
+  '</div>';
+}
+
+/* ---------- 시트 ---------- */
+function cloudSignInSheetHTML() {
+  return '<div class="doc">' +
+      '<p class="sheet-desc"><b>클라우드 자동 백업</b> — Apple로 로그인하면 기록·일정·일기·지출이 자동으로 백업돼요.</p>' +
+      '<ul>' +
+        '<li>로그인하지 않아도 무제의 모든 로컬 기능은 그대로 쓸 수 있어요.</li>' +
+        '<li>2주 무료 체험·월/연 구독·평생 소장에 모두 포함돼요.</li>' +
+        '<li>글 기록만 백업되고 <b>사진은 이 기기에만 저장돼요.</b></li>' +
+        '<li>계정을 삭제하면 클라우드 백업도 바로 지워져요.</li>' +
+      '</ul>' +
+      '<div class="form-err" id="cloud-signin-err"></div>' +
+    '</div>' +
+    '<div class="cloud-stack">' +
+      '<button class="apple-btn" type="button" data-act="cloud-signin">' + APPLE_SVG + 'Apple로 로그인하고 자동 백업 켜기</button>' +
+      '<button class="btn-ghost" type="button" data-sheet-close>나중에</button>' +
+    '</div>';
+}
 function openCloudBackupSheet() {
+  if (!session || session.decoy) return;
+  if (!cloudAvailable()) {
+    openSheet('클라우드 자동 백업',
+      '<div class="doc">' +
+        '<p><b>클라우드 자동 백업</b>은 iOS 앱에서 Apple로 로그인해 켤 수 있어요.</p>' +
+        '<p>글 기록(기록·일정·일기·지출)만 백업되고, <b>사진은 이 기기에만 저장</b>돼요.</p>' +
+        '<p>지금은 위의 로컬 백업(전체 백업·텍스트만 백업·백업 가져오기)을 쓸 수 있어요.</p>' +
+      '</div>' +
+      '<div class="sheet-actions single"><button class="btn-ghost" type="button" data-sheet-close>확인</button></div>');
+    return;
+  }
+  if (cloudSignedIn()) { openCloudAccountSheet(); return; }
+  openSheet('클라우드 자동 백업', cloudSignInSheetHTML());
+}
+function openCloudAccountSheet() {
+  if (!session || session.decoy) return;
+  if (!cloudSignedIn()) { openSheet('클라우드 자동 백업', cloudSignInSheetHTML()); return; }
+  var cl = cloudSettings() || cloudDefaultSettings();
+  var ent = cloudEntitled();
+  var last = cl.lastBackupAt ? ('마지막 백업 ' + fmtBackupStamp(cl.lastBackupAt)) : '아직 백업하지 않았어요';
+  var cnt = cl.lastCounts ? cloudCountsText(cl.lastCounts) : '';
+  var html =
+    '<div class="group" style="margin-bottom:14px">' +
+      '<div class="cloud-switch-row"><span>Apple 계정으로 연결됨</span><span class="srow-val">' + (ent ? '자동 백업 사용 가능' : '체험/PRO 필요') + '</span></div>' +
+      '<button class="cloud-switch-row" type="button" data-act="cloud-toggle-auto"><span>자동 백업</span><span class="switch' + (cl.autoBackup ? ' on' : '') + '" aria-hidden="true"><i></i></span></button>' +
+    '</div>' +
+    '<p class="cloud-state" style="margin:0 2px 4px">' + esc(last) + (cnt ? ' · ' + esc(cnt) : '') + '</p>' +
+    (cl.lastError ? '<p class="cloud-err-line">방금 백업하지 못했어요 (' + esc(cloudErrShort(cl.lastError)) + ')</p>' : '') +
+    (ent ? '' : '<p class="cloud-state" style="margin:0 2px 8px">2주 무료 체험을 시작하면 이 기록이 자동으로 백업돼요 · <button class="cloud-link" type="button" data-act="cloud-open-pro">PRO 보기</button></p>') +
+    '<div class="cloud-actions">' +
+      '<button class="btn-mini" type="button" data-act="cloud-backup-now">지금 백업</button>' +
+      '<button class="btn-mini" type="button" data-act="cloud-restore">백업에서 복원</button>' +
+    '</div>' +
+    '<div class="doc" style="margin-top:14px">' +
+      '<h3>무엇이 백업되나요?</h3>' +
+      '<p>기록·일정·일기·지출과 화면 보호 설정이에요. <b>사진은 이 기기에만 저장되고 백업되지 않아요.</b></p>' +
+      '<p>백업은 최신본과 직전본 2개만 보관해요.</p>' +
+      '<p>기록은 Google Firebase(서울)에 TLS로 암호화 전송되어 보관되고, 로그인한 본인만 볼 수 있어요.</p>' +
+      '<p><a href="privacy.html">개인정보처리방침</a></p>' +
+    '</div>' +
+    '<div class="cloud-stack" style="margin-top:14px">' +
+      '<button class="btn-ghost" type="button" data-act="cloud-signout">Apple 로그인 해제</button>' +
+      '<button class="btn-ghost danger" type="button" data-act="cloud-delete">클라우드 계정 삭제</button>' +
+    '</div>';
+  openSheet('클라우드 계정', html);
+}
+function openCloudPromptSheet(from) {
+  if (!session || session.decoy) return;
+  if (!cloudAvailable()) return;
+  if (cloudSignedIn()) { if (cloudEntitled()) scheduleCloudBackup(500); return; }
   var html =
     '<div class="doc">' +
-      '<p class="sheet-desc" style="margin-bottom:12px"><b>클라우드 자동 백업</b>은 <b>추후 PRO 오픈 예정</b>인 기능입니다. 지금 버전에서는 동작하지 않습니다.</p>' +
-      '<h3>이렇게 준비하고 있어요</h3>' +
+      '<p class="sheet-desc"><b>기록이 사라지지 않게 — Apple 로그인하고 자동 백업 켜기</b></p>' +
+      '<p>앱을 지우거나 기기를 바꿔도 기록·일정·일기·지출을 그대로 다시 꺼낼 수 있어요. 사진은 이 기기에만 저장돼요.</p>' +
       '<ul>' +
-        '<li><b>암호화 자동 백업</b> — 기록·일정·일기·지출을 기기에서 먼저 암호화한 뒤 클라우드에 보관합니다.</li>' +
-        '<li><b>기기 변경 복원</b> — 새 아이폰에서 Apple로 로그인하면 마지막 백업을 그대로 다시 불러옵니다.</li>' +
-        '<li><b>사진은 구독 전용</b> — 글 기록 백업은 무료 범위에서, 사진까지 있는 백업은 월·연 구독에서 제공할 예정입니다.</li>' +
+        '<li>2주 무료 체험·월/연 구독·평생 소장 모두 포함</li>' +
+        '<li>기록·일정·일기·지출만 백업 · 사진은 이 기기에만</li>' +
+        '<li>설정 → 클라우드에서 언제든 끄거나 계정을 삭제할 수 있어요</li>' +
       '</ul>' +
-      '<h3>PRO 요금 (예정)</h3>' +
-      '<ul>' +
-        '<li>월 구독 1,900원 · 연 구독 12,900원 (첫 2주 무료 체험 후 자동 결제) · 평생 소장 19,900원 (1회 결제 · 무료 체험 없음)</li>' +
-        '<li>클라우드 사진 백업은 월·연 구독 전용입니다.</li>' +
-      '</ul>' +
-      '<h3>지금 쓸 수 있는 백업</h3>' +
-      '<p>설정 → 백업에서 <b>전체 백업</b>(사진 포함)과 <b>텍스트만 백업</b>을 파일로 내보내고, <b>백업 가져오기</b>로 복원할 수 있습니다.</p>' +
+      '<p class="sheet-note"><a href="privacy.html">개인정보처리방침</a></p>' +
+      '<div class="form-err" id="cloud-prompt-err"></div>' +
     '</div>' +
-    '<div class="sheet-actions">' +
-      '<button class="btn-ghost" type="button" data-sheet-close>닫기</button>' +
-      '<button class="btn-primary" type="button" data-act="export-backup-full">로컬 백업 내보내기</button>' +
+    '<div class="cloud-stack">' +
+      '<button class="apple-btn" type="button" data-act="cloud-signin">' + APPLE_SVG + 'Apple로 로그인하고 자동 백업 켜기</button>' +
+      '<button class="btn-ghost" type="button" data-sheet-close>나중에</button>' +
     '</div>';
   openSheet('클라우드 자동 백업', html);
+}
+function openCloudRestoreSheet(opts) {
+  opts = opts || {};
+  if (!session || session.decoy) return;
+  if (!cloudSignedIn()) { openCloudBackupSheet(); return; }
+  var c = cloudApi();
+  if (!c || typeof c.loadBackups !== 'function') { toast(cloudErrText('unavailable')); return; }
+  var p = opts.metaRes ? Promise.resolve(opts.metaRes) : Promise.resolve(c.loadBackups());
+  p.then(function (res) {
+    if (!session || session.decoy) return;
+    if (!res || !res.ok) { toast(cloudErrText((res && res.code) || 'unknown')); return; }
+    if (!res.latest && !res.prev) { toast(cloudErrText('noBackup')); return; }
+    var slots = [];
+    if (res.latest) slots.push(res.latest);
+    if (res.prev) slots.push(res.prev);
+    var defSlot = slots[0].slot;
+    var hasLocal = session.data.notes.length + session.data.events.length + session.data.diaries.length + session.data.expenses.length > 0;
+    function slotRow(m) {
+      var label = m.slot === 'latest' ? '최신 백업' : '직전 백업';
+      var sub = (m.createdAt ? fmtBackupStamp(m.createdAt) + ' · ' : '') + cloudCountsText(m.counts) + (m.bytes ? ' · ' + Math.max(1, Math.round(m.bytes / 1024)) + 'KB' : '');
+      return '<button class="opt-row' + (m.slot === defSlot ? ' active' : '') + '" type="button" data-slot="' + esc(m.slot) + '"><span class="radio"></span><span><span class="opt-name">' + label + '</span><div class="opt-sub">' + esc(sub) + '</div></span></button>';
+    }
+    var html =
+      '<p class="sheet-desc">클라우드에 저장된 글 기록을 이 기기로 복원해요. <b>사진은 이 기기에만 있어요 · 사진은 복원되지 않아요.</b></p>' +
+      (opts.fromSignIn && hasLocal ? '<p class="sheet-note" style="margin:0 0 10px">이 기기에 이미 기록이 있어요 — 병합하거나 전체 교체를 골라 주세요.</p>' : '') +
+      slots.map(slotRow).join('') +
+      '<div style="height:6px"></div>' +
+      '<button class="opt-row active" type="button" data-mode="merge"><span class="radio"></span><span><span class="opt-name">기존 데이터에 병합</span><div class="opt-sub">중복 ID는 건너뛰고 없는 항목만 추가합니다.</div></span></button>' +
+      '<button class="opt-row" type="button" data-mode="replace"><span class="radio"></span><span><span class="opt-name">전체 교체</span><div class="opt-sub">이 기기의 글 기록을 백업 내용으로 덮어씁니다. 사진은 그대로 남아요.</div></span></button>' +
+      '<div class="form-err" id="cloud-restore-err"></div>' +
+      (opts.fromSignIn ? '<button class="btn-ghost" type="button" data-act="cloud-overwrite-local" style="margin-top:4px">이 기기 기록으로 클라우드 백업 덮어쓰기</button>' : '') +
+      '<div class="sheet-actions"><button class="btn-ghost" type="button" data-sheet-close>취소</button><button class="btn-primary" type="button" id="cloud-restore-go">복원하기</button></div>';
+    openSheet('백업에서 복원', html, {
+      onMount: function (w) {
+        var slot = defSlot, mode = 'merge';
+        $$('.opt-row[data-slot]', w).forEach(function (b) {
+          b.addEventListener('click', function () {
+            slot = b.dataset.slot;
+            $$('.opt-row[data-slot]', w).forEach(function (x) { x.classList.toggle('active', x === b); });
+          });
+        });
+        $$('.opt-row[data-mode]', w).forEach(function (b) {
+          b.addEventListener('click', function () {
+            mode = b.dataset.mode;
+            $$('.opt-row[data-mode]', w).forEach(function (x) { x.classList.toggle('active', x === b); });
+          });
+        });
+        $('#cloud-restore-go', w).addEventListener('click', async function () {
+          if (!session || session.decoy) return;
+          var btn = $('#cloud-restore-go', w); if (btn.disabled) return;
+          btn.disabled = true;
+          var er = $('#cloud-restore-err', w); if (er) er.textContent = '';
+          try {
+            var rr = await c.loadBackupPayload(slot);
+            if (!rr || !rr.ok) { if (er) er.textContent = cloudErrText((rr && rr.code) || 'corrupt'); btn.disabled = false; return; }
+            if (!cloudValidatePayload(rr.payload)) { if (er) er.textContent = cloudErrText('corrupt'); btn.disabled = false; return; }
+            var localPhotos = Array.from(session.media.entries()).map(function (e) { return { id: e[0], data: e[1] }; });
+            var added = await applyBackup(rr.payload, localPhotos, mode);
+            if (mode === 'replace') {
+              var cl = cloudSettings();
+              cl.lastHash = (rr.meta && rr.meta.checksum) || '';
+              cl.lastBackupAt = (rr.meta && rr.meta.createdAt) || Date.now();
+              cl.lastCounts = (rr.meta && rr.meta.counts) || { notes: added.notes, events: added.events, diaries: added.diaries, expenses: added.expenses };
+              cl.lastError = '';
+              cloudTeardown();
+              writeData(session.uid, 'settings', session.settings);
+            } else {
+              writeData(session.uid, 'settings', session.settings);
+            }
+            closeSheet(w);
+            renderTab();
+            toast('백업에서 복원했어요 · 기록 ' + added.notes + ' · 일정 ' + added.events + ' · 일기 ' + added.diaries + ' · 지출 ' + added.expenses + ' (사진은 이 기기에만 있어요)');
+            if (mode === 'merge') scheduleCloudBackup(2000);
+          } catch (e) {
+            if (btn) btn.disabled = false;
+            if (er) er.textContent = '복원 중 문제가 생겼어요. 기존 데이터는 그대로예요.';
+          }
+        });
+      }
+    });
+  }).catch(function () { toast(cloudErrText('unknown')); });
+}
+
+/* ---------- App Store 엔타이틀먼트 동기화 (체험 종료·구독 만료 반영) ---------- */
+function syncStoreEntitlement() {
+  if (!session || session.decoy) return;
+  if (!Store.available() || typeof Store.entitlement !== 'function') return;
+  var s = session;
+  Store.entitlement().then(function (r) {
+    if (!session || session !== s || session.decoy) return;
+    if (!r || !r.ok) return;
+    var st = session.settings;
+    var was = cloudEntitled();
+    var changed = false;
+    if (r.pro) {
+      if (!st.pro) { st.pro = true; changed = true; }
+      if (r.productId && st.proPlan !== r.productId) { st.proPlan = r.productId; changed = true; }
+    } else if (st.pro) { st.pro = false; changed = true; }
+    if (!changed) return;
+    writeData(session.uid, 'settings', st);
+    if (!was && cloudEntitled() && cloudSignedIn()) scheduleCloudBackup(500);
+    if (currentTab === 'settings') renderTab();
+  }).catch(function () { /* ignore */ });
 }
 function buyPro(productId) {
   if (!session) return;
@@ -1470,6 +2016,10 @@ function buyPro(productId) {
       closeSheets();
       renderTab();
       toast((plan ? plan.name : 'PRO') + ' 구매가 완료되었습니다');
+      if (cloudAvailable()) {
+        if (cloudSignedIn()) { if (cloudEntitled()) cloudBackupNow({ manual: false }); }
+        else openCloudPromptSheet('pro');
+      }
     } else if (!/cancel/i.test((r && r.code) || '')) {
       toast('결제를 완료하지 못했습니다');
     }
@@ -1487,6 +2037,7 @@ function restorePro() {
       closeSheets();
       renderTab();
       toast(r.pro ? 'PRO 구매를 복원했습니다' : '복원할 구매가 없습니다');
+      if (r.pro && cloudAvailable() && cloudSignedIn() && cloudEntitled()) scheduleCloudBackup(500);
     } else {
       toast('구매 복원을 하지 못했습니다');
     }
@@ -1740,6 +2291,7 @@ async function deleteAllUserData(uid) {
   Object.keys(LS).forEach(function (k) { if (k.indexOf(prefix) === 0) LS.removeItem(k); });
 }
 async function deleteAccount(uid) {
+  cloudTeardown(); cloudUi.signedIn = false; cloudUi.uid = '';
   await deleteAllUserData(uid);
   delete accounts[uid];
   saveAccounts(accounts);
@@ -1892,15 +2444,24 @@ async function startSession(uid, decoy) {
   coverOff();
   showScreen('app');
   renderTab();
+  cloudResetUiState();
+  if (!decoy) {
+    if (!settings.cloud || typeof settings.cloud !== 'object') { settings.cloud = cloudDefaultSettings(); writeData(uid, 'settings', settings); }
+    cloudInit();
+    syncStoreEntitlement();
+  }
 }
 function persistData(name) {
   if (!session) return false;
   if (session.decoy) return writeData(session.uid, 'd' + name, session.data[name]);
-  return writeData(session.uid, name, session.data[name]);
+  var ok = writeData(session.uid, name, session.data[name]);
+  if (ok) scheduleCloudBackup(CLOUD_DEBOUNCE_MS);
+  return ok;
 }
 function lockNow() {
   hideToast();
   closeSheets(); closeLightbox(); coverOff();
+  cloudTeardown(); cloudUi.signedIn = false; cloudUi.uid = '';
   session = null;
   var tc = $('#tab-content'); if (tc) tc.innerHTML = '';
   pinBuf = ''; pinErrText = '';
@@ -1912,6 +2473,7 @@ function lockNow() {
 function logout() {
   hideToast();
   closeSheets(); closeLightbox(); coverOff();
+  cloudTeardown(); cloudUi.signedIn = false; cloudUi.uid = '';
   session = null;
   LS.removeItem('muje_last_uid');
   $('#tab-content').innerHTML = '';
@@ -1926,6 +2488,9 @@ function coverOff() {
 }
 function leaveApp() {
   if (!session || coverState.on) return;
+  if (!session.decoy && cloudUi.dirty && cloudSignedIn() && cloudEntitled() && session.settings.cloud && session.settings.cloud.autoBackup) {
+    cloudBackupNow({ manual: false }); // 앱을 떠나기 전 대기 중 변경분 1회 시도(fire-and-forget)
+  }
   coverState.on = true;
   coverState.at = Date.now();
   coverOn();
@@ -1936,6 +2501,13 @@ function leaveApp() {
   }, ms);
 }
 function returnApp() {
+  if (session && !session.decoy) {
+    cloudInitIfNeeded();
+    if (cloudSignedIn()) {
+      var clR = cloudSettings();
+      if (clR && clR.lastError && clR.autoBackup && cloudEntitled()) scheduleCloudBackup(1500);
+    }
+  }
   if (!session || !coverState.on) return;
   var ms = session.autoLock === 'instant' ? 0 : (session.autoLock === '60' ? 60000 : 300000);
   if (session.autoLock === 'instant' || (Date.now() - coverState.at) >= ms) lockNow();
@@ -2419,7 +2991,7 @@ function renderSettings(c) {
       '<div class="panel-head"><h1>설정</h1></div>' +
       '<div class="profile-row">' +
         '<div class="avatar">' + ic('doc') + '</div>' +
-        '<div><div class="profile-name">' + esc(session.username) + '</div><div class="profile-sub">' + (session.decoy ? '로컬 계정' : '기기에만 저장됨') + '</div></div>' +
+        '<div><div class="profile-name">' + esc(session.username) + '</div><div class="profile-sub">' + (session.decoy ? '로컬 계정' : (cloudSignedIn() ? '기기 + 클라우드 백업 연결됨' : '기기에만 저장됨')) + '</div></div>' +
       '</div>' +
       realOnly(needBackup ? '<button class="backup-banner" type="button" data-act="export-backup-full"><span>백업이 필요합니다</span><span class="bb-cta">지금 백업</span></button>' : '') +
       '<div class="sec-label">일반</div>' +
@@ -2441,11 +3013,7 @@ function renderSettings(c) {
           '<div class="group-note">마지막 백업 · ' + esc(lastLabel) + '</div>' +
         '</div>' +
         '<div class="sec-label">클라우드</div>' +
-        '<div class="cloud-card">' +
-          '<div class="cloud-title">클라우드 자동 백업 <span class="cloud-soon">(추후 PRO 오픈 예정)</span></div>' +
-          '<p class="cloud-desc">기기를 바꾸거나 앱을 지워도 기록·일정·일기·지출을 암호화해서 다시 꺼내는 클라우드 백업을 준비하고 있습니다. 지금은 로컬 백업을 쓸 수 있어요.</p>' +
-          '<button class="btn-mini" type="button" data-act="open-cloud-backup">' + ic('chev') + '설계 미리보기</button>' +
-        '</div>'
+        cloudCardHTML()
       ) +
       '<div class="sec-label">「무제」</div>' +
       '<div class="group">' +
@@ -2453,14 +3021,14 @@ function renderSettings(c) {
         '<div class="group-note trial-info" id="trial-info-note"><b>월·연 구독 2주 무료 체험</b> · 종료 2일 전 앱 알림으로 미리 알려 드립니다 · 기간 내 해지 시 0원<br>유료 결제를 원하지 않으시면 체험 기간이 끝나기 전에 <b>설정 &gt; 구독</b>에서 꼭 해지해 주세요</div>' +
         '<button class="srow" type="button" data-act="toggle-trial-reminder" id="row-trial-reminder"><span>체험 종료 알림<em class="srow-em">2일 전</em></span><span class="switch' + (trialRemindOn() ? ' on' : '') + (TrialReminder.available() ? '' : ' dim') + '" id="sw-trial-reminder" aria-hidden="true"><i></i></span></button>' +
         '<div class="group-note" id="trial-reminder-note">' + trialReminderNoteHTML() + '</div>' +
-        '<button class="srow" type="button" data-act="open-privacy"><span>개인정보처리방침</span><span class="srow-val">초안</span></button>' +
+        '<button class="srow" type="button" data-act="open-privacy"><span>개인정보처리방침</span><span class="srow-val">v3</span></button>' +
       '</div>' +
       '<div class="sec-label">계정</div>' +
       '<div class="group">' +
         '<button class="srow" type="button" data-act="logout"><span>로그아웃</span></button>' +
         realOnly('<button class="srow danger" type="button" data-act="withdraw"><span>회원 탈퇴</span></button>') +
       '</div>' +
-      '<p class="settings-note">무제 v2 · 개발자 안나<br>모든 데이터는 이 기기에만 저장됩니다.</p>' +
+      '<p class="settings-note">무제 v2.2 · 개발자 안나<br>' + (cloudSignedIn() ? '기록은 이 기기와 내 클라우드 백업에 저장됩니다.' : '모든 데이터는 이 기기에만 저장됩니다.') + '</p>' +
     '</section>';
 }
 
@@ -3183,9 +3751,9 @@ function openProSheet() {
   }
   var rows =
     planRow({ name: '무료', sub: '캘린더·기록·일정·일기·지출 기본 · 통합 검색 · 월간 요약<br>4자리 암호 · 화면 보호 · 로컬 백업·복원', price: '0원' }) +
-    planRow({ name: '월 구독', trial: true, sub: '2주 무료 체험 후 자동 결제<br>보조 암호 · 클라우드 자동 백업(추후 오픈) · 클라우드 사진 백업', price: '1,900원', per: '매월 결제', product: PRO_PLANS[0].id }) +
-    planRow({ name: '연 구독', trial: true, rec: true, sub: '2주 무료 체험 후 자동 결제 · 월 구독과 동일<br>월 1,075원꼴 · 약 43% 할인', price: '12,900원', per: '연 1회 결제', product: PRO_PLANS[1].id }) +
-    planRow({ name: '평생 소장', sub: '1회 구매 · 무료 체험 없음<br>보조 암호 · 평생 로컬 기능 확장<br><span class="plan-excl">클라우드 사진 백업은 월·연 구독 전용</span>', price: '19,900원', per: '1회 결제', product: PRO_PLANS[2].id });
+    planRow({ name: '월 구독', trial: true, sub: '2주 무료 체험 후 자동 결제<br>보조 암호 · 클라우드 자동 백업(글 기록) · 사진은 기기에만', price: '1,900원', per: '매월 결제', product: PRO_PLANS[0].id }) +
+    planRow({ name: '연 구독', trial: true, rec: true, sub: '2주 무료 체험 후 자동 결제 · 월 구독과 동일<br>월 1,075원꼴 · 약 43% 할인<br>보조 암호 · 클라우드 자동 백업(글 기록)', price: '12,900원', per: '연 1회 결제', product: PRO_PLANS[1].id }) +
+    planRow({ name: '평생 소장', sub: '1회 구매 · 무료 체험 없음<br>보조 암호 · 평생 로컬 기능 확장 · 클라우드 자동 백업(글 기록)<br><span class="plan-excl">사진은 클라우드 백업에 포함되지 않아요(기기에만 저장)</span>', price: '19,900원', per: '1회 결제', product: PRO_PLANS[2].id });
   var html =
     '<div class="pro-hero"><h3>「무제」 PRO</h3><p>출시 첫날부터 PRO 판매 · 월·연 구독은 첫 2주 무료 체험 후 자동 결제</p></div>' +
     '<div class="pro-trial" id="pro-trial-box">' +
@@ -3195,12 +3763,15 @@ function openProSheet() {
       '<div class="pro-trial-warn">유료 결제를 원하지 않으시면 체험 기간이 끝나기 전에 <b>설정 &gt; 구독</b>에서 꼭 해지해 주세요</div>' +
       '<div class="pro-trial-fine">2주 무료 체험 후 월 1,900원 / 연 12,900원 자동 결제<br>체험 기간(14일) 안에 해지하면 0원 · 평생 소장 19,900원은 1회 구매(무료 체험 제외)</div>' +
     '</div>' +
+    (cloudAvailable() && !cloudSignedIn()
+      ? '<button class="apple-btn" type="button" data-act="pro-cloud-start" style="margin-bottom:12px">' + APPLE_SVG + 'Apple로 로그인하고 내 기록 자동 백업 켜기</button>'
+      : '') +
     '<div class="plan-list">' + rows + '</div>' +
     (storeOn
       ? '<button class="btn-text" type="button" data-act="pro-restore">구매 복원</button>' +
-        '<p class="pro-note">결제는 App Store 인앱 결제로 진행됩니다. 구독은 결제 후 App Store 설정에서 언제든 해지할 수 있고, 해지하면 현재 구독 기간이 끝날 때까지 유지됩니다. 체험 기간 안에 해지하면 요금이 청구되지 않습니다. 무료 체험은 이전에 무료 체험을 하지 않은 Apple 계정에 한 번 제공됩니다. 클라우드 자동 백업은 추후 업데이트로 열립니다.</p>'
+        '<p class="pro-note">결제는 App Store 인앱 결제로 진행됩니다. 구독은 결제 후 App Store 설정에서 언제든 해지할 수 있고, 해지하면 현재 구독 기간이 끝날 때까지 유지됩니다. 체험 기간 안에 해지하면 요금이 청구되지 않습니다. 무료 체험은 이전에 무료 체험을 하지 않은 Apple 계정에 한 번 제공됩니다. 클라우드 자동 백업(글 기록)은 Apple로 로그인해 켤 수 있으며 2주 무료 체험·구독·평생 소장에 모두 포함됩니다. 사진은 클라우드 백업에 포함되지 않습니다.</p>'
       : '<button class="btn-primary" type="button" disabled>App Store 인앱 결제는 iOS 앱에서 열립니다</button>' +
-        '<p class="pro-note">월·연 구독은 iOS 앱에서 첫 2주 무료 체험 후 자동 결제됩니다(체험 기간 안에 해지하면 0원 · 이전에 무료 체험을 하지 않은 Apple 계정에 한 번). 결제는 iOS 앱의 App Store 인앱 결제로 진행되며, 클라우드 자동 백업은 추후 업데이트로 열립니다. 구독은 App Store 설정에서 언제든 해지할 수 있습니다.</p>') +
+        '<p class="pro-note">월·연 구독은 iOS 앱에서 첫 2주 무료 체험 후 자동 결제됩니다(체험 기간 안에 해지하면 0원 · 이전에 무료 체험을 하지 않은 Apple 계정에 한 번). 결제는 iOS 앱의 App Store 인앱 결제로 진행되며, 클라우드 자동 백업(글 기록)은 iOS 앱에서 Apple로 로그인해 켤 수 있습니다(2주 무료 체험·구독·평생 소장 포함 · 사진은 클라우드 백업에 포함되지 않습니다). 구독은 App Store 설정에서 언제든 해지할 수 있습니다.</p>') +
     '<div class="pro-policy"><b>기록은 그대로</b> — 2주 무료 체험이 끝나도 기존에 쓴 기록·일정·일기·지출·사진은 언제든 열람·검색·백업 내보내기할 수 있고, 새 글 작성만 잠깁니다.</div>' +
     '<p class="pro-remind">' + trialReminderSheetHTML() + '</p>' +
     '<p class="pro-legal"><a href="terms.html">이용약관 (EULA)</a> · <a href="privacy.html">개인정보처리방침</a><br>구독은 해지하기 전까지 자동으로 갱신됩니다. 무료 체험은 체험 기간이 끝나기 24시간 전까지 해지하지 않으면 자동으로 결제됩니다.</p>' +
@@ -3210,27 +3781,29 @@ function openProSheet() {
 function openPrivacySheet() {
   var html =
     '<div class="doc">' +
-      '<p>시행: v2 (초안) · 개발자 안나</p>' +
+      '<p>시행: v3 (2026-12-30 예정) · 개발자 안나</p>' +
       '<h3>1. 저장되는 정보</h3>' +
-      '<p>아이디, 암호·4자리 숫자의 솔트 해시 값, 기록·일정·일기·지출 내용, 첨부한 사진이 저장됩니다.</p>' +
+      '<p>아이디·암호·4자리 숫자의 솔트 해시, 기록·일정·일기·지출 내용, 첨부한 사진, 앱 설정이 저장됩니다.</p>' +
       '<h3>2. 저장 위치</h3>' +
-      '<p>v2의 모든 데이터는 <b>이 기기의 저장 공간(localStorage · IndexedDB)</b>에만 저장됩니다. 서버로 전송하거나 수집하지 않습니다.</p>' +
-      '<h3>3. 암호와 Face ID</h3>' +
-      '<p>로그인 암호와 4자리 숫자는 원문이 아닌 SHA-256 솔트 해시로만 저장됩니다. Face ID를 켜면 얼굴 정보는 iOS 기기 안에서만 확인하며, 앱은 얼굴 데이터를 받거나 저장하지 않습니다.</p>' +
-      '<h3>4. 제3자 제공</h3>' +
-      '<p>없음. 광고·분석 도구를 사용하지 않습니다.</p>' +
-      '<h3>5. 삭제</h3>' +
-      '<p>회원 탈퇴 시 이 기기에 저장된 기록·일정·일기·지출·사진·계정 정보가 모두 삭제됩니다.</p>' +
-      '<h3>6. 백업 파일</h3>' +
-      '<p>사용자가 직접 내보낸 백업 파일은 사용자가 보관·관리합니다. 전체 백업에는 사진이 포함되며, 텍스트만 백업에는 사진이 포함되지 않습니다.</p>' +
-      '<h3>7. 클라우드 백업 (예정)</h3>' +
-      '<p>클라우드 자동 백업은 아직 제공하지 않습니다. 추후 PRO로 오픈할 때 방침을 개정하고 앱 안에서 먼저 안내합니다.</p>' +
+      '<p>기본은 이 기기의 저장 공간(localStorage · IndexedDB)에만 저장됩니다.</p>' +
+      '<p>[선택] Apple로 로그인해 클라우드 자동 백업을 켜면 기록·일정·일기·지출과 화면 보호 설정만 <b>Google Firebase(대한민국 서울)</b>에 전송·보관됩니다. 이메일·이름은 요청하지 않습니다. <b>사진은 클라우드로 전송되지 않고 이 기기에만 저장됩니다.</b></p>' +
+      '<h3>3. 클라우드 백업 정보</h3>' +
+      '<p>Apple 로그인으로 만들어지는 익명 사용자 식별자(Firebase UID), 백업 내용(글 기록), 백업 시각·건수·크기·해시. 백업은 최신본·직전본 두 개만 보관합니다.</p>' +
+      '<h3>4. 수집·이용·제3자 제공</h3>' +
+      '<p>목적: 기기 변경·재설치 때 기록 복원, 계정 관리, 계정 삭제. 광고·분석·추적 도구를 쓰지 않으며 어떤 제3자에게도 판매·제공하지 않습니다. 처리는 Google LLC(Firebase · 저장 위치 대한민국 서울)와 Apple Inc.(Apple로 로그인)가 대신합니다.</p>' +
+      '<h3>5. Face ID · 사진</h3>' +
+      '<p>얼굴 정보는 iOS 기기 안에서만 확인하며 앱은 받거나 저장하지 않습니다. 사진은 기기에만 보관되고 클라우드 백업에 포함되지 않습니다.</p>' +
+      '<h3>6. 삭제</h3>' +
+      '<p>설정 → 클라우드 → 계정 관리 → 클라우드 계정 삭제: 백업·사용자 문서·Firebase 계정이 즉시 삭제됩니다(기기 기록은 유지). 회원 탈퇴: 클라우드에 연결돼 있으면 클라우드 계정·백업도 함께 삭제되고, 기기의 기록·사진·계정 정보가 즉시 삭제됩니다.</p>' +
+      '<p>자동 백업을 끄거나 Apple 로그인을 해제하면 새로 백업하지 않으며, 기존 클라우드 백업은 남습니다(다시 로그인하면 복원·삭제 가능).</p>' +
+      '<h3>7. 백업 파일 · 인앱 결제</h3>' +
+      '<p>사용자가 직접 내보낸 백업 파일은 사용자가 보관합니다. 결제는 Apple App Store 인앱 결제로 처리됩니다.</p>' +
       '<h3>8. 문의</h3>' +
       '<p>개발자 안나 · jellyfish202526@gmail.com</p>' +
-      '<p class="sheet-note">※ 본 문서는 초안으로, 정식 출시 전 법적 검토를 거쳐 확정됩니다.</p>' +
+      '<p class="sheet-note">전문은 <a href="privacy.html">privacy.html</a>에서 볼 수 있어요.</p>' +
     '</div>' +
     '<div class="sheet-actions single"><button class="btn-ghost" type="button" data-sheet-close>확인</button></div>';
-  openSheet('개인정보처리방침 (초안)', html);
+  openSheet('개인정보처리방침', html);
 }
 async function askLogout() {
   var ok = await confirmSheet({ title: '로그아웃', message: '로그아웃할까요?', confirmText: '로그아웃' });
@@ -3238,8 +3811,10 @@ async function askLogout() {
 }
 function openWithdrawSheet() {
   if (!session || session.decoy) return;
+  var cloudNote = cloudSignedIn() ? '<p class="sheet-note" style="margin:0 0 12px">클라우드 백업 계정과 백업도 함께 삭제됩니다 (Apple 로그인으로 다시 확인해요)</p>' : '';
   var html =
     '<p class="sheet-desc">정말 탈퇴하시겠어요? 이 기기에 저장된 <b>기록·일정·일기·지출·사진과 계정 정보가 모두 삭제</b>되며, 되돌릴 수 없습니다.</p>' +
+    cloudNote +
     '<div class="field"><label for="wd-pw">암호 확인</label><input id="wd-pw" type="password" autocomplete="current-password" placeholder="암호"></div>' +
     '<div class="form-err" id="wd-err"></div>' +
     '<div class="sheet-actions single"><button class="btn-primary danger" type="button" id="wd-go">회원 탈퇴</button></div>';
@@ -3252,6 +3827,13 @@ function openWithdrawSheet() {
         var acc = accounts[session.uid];
         if (!acc || !(await verifyVal(pw, acc.pwSalt, acc.pwHash))) { err.textContent = '암호가 올바르지 않습니다.'; return; }
         var uid = session.uid;
+        if (cloudSignedIn()) {
+          var cr = await cloudDoDelete({ silent: true });
+          if (!cr || !cr.ok) {
+            if (!(cr && cr.code === 'cancel')) err.textContent = cloudErrText((cr && cr.code) || 'unknown');
+            return; // 클라우드 삭제가 취소/실패면 로컬 탈퇴를 진행하지 않는다
+          }
+        }
         await deleteAccount(uid);
       });
     }
@@ -3296,6 +3878,22 @@ document.addEventListener('click', function (e) {
     }
     case 'toggle-biometric': toggleBiometric(); break;
     case 'open-cloud-backup': openCloudBackupSheet(); break;
+    case 'cloud-signin': {
+      var csh = t.closest ? t.closest('.sheet-backdrop') : null;
+      var cer = csh ? csh.querySelector('.form-err') : null;
+      cloudDoSignIn(cer);
+      break;
+    }
+    case 'cloud-open-pro': closeSheets(); openProSheet(); break;
+    case 'pro-cloud-start': closeSheets(); openCloudPromptSheet('pro'); break;
+    case 'cloud-backup-now': cloudBackupNow({ manual: true }); break;
+    case 'cloud-retry': cloudBackupNow({ manual: true }); break;
+    case 'cloud-restore': openCloudRestoreSheet(); break;
+    case 'cloud-account': openCloudAccountSheet(); break;
+    case 'cloud-signout': cloudDoSignOut(); break;
+    case 'cloud-delete': openCloudDeleteSheet(); break;
+    case 'cloud-toggle-auto': cloudToggleAuto(); break;
+    case 'cloud-overwrite-local': cloudOverwriteLocal(); break;
     case 'pro-buy': buyPro(t.dataset.product); break;
     case 'pro-restore': restorePro(); break;
     case 'toggle-trial-reminder': toggleTrialReminder(); break;
@@ -3524,7 +4122,16 @@ window.__muje = {
   search: function (q, cat) { return searchRecords(q, cat || 'all').map(function (r) { return { kind: r.kind, id: r.item.id, date: r.date }; }); },
   monthSummary: function (y, m1) { return session ? monthStats(y, (Number(m1) || 1) - 1) : null; },
   bio: Bio,
-  store: { available: function () { return Store.available(); } },
+  store: { available: function () { return Store.available(); }, entitlement: function () { return Store.entitlement(); } },
+  cloud: {
+    available: function () { return !!(cloudApi() && cloudApi().available); },
+    state: function () { return { ready: cloudUi.ready, signedIn: cloudUi.signedIn, uid: cloudUi.uid, entitled: cloudEntitled(), autoBackup: !!(session && session.settings && session.settings.cloud && session.settings.cloud.autoBackup), busy: cloudUi.busy, dirty: cloudUi.dirty }; },
+    validatePayload: cloudValidatePayload,
+    errText: cloudErrText,
+    setDebounce: function (ms) { CLOUD_DEBOUNCE_MS = Math.max(10, Number(ms) || 10); return CLOUD_DEBOUNCE_MS; },
+    entitled: cloudEntitled,
+    signedIn: cloudSignedIn
+  },
   trialReminder: TrialReminder,
   canCreateNewEntry: canCreateNewEntry,
   isTrialExpiredReadOnly: isTrialExpiredReadOnly,
@@ -3534,5 +4141,6 @@ window.__muje = {
 })();
 </script>
   <script src="muje-native.js" defer></script>
+  <script src="muje-cloud.js" defer></script>
 </body>
 </html>

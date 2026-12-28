@@ -11,12 +11,17 @@
  *      - UIViewControllerBasedStatusBarAppearance = true (@capacitor/status-bar 요구 사항)
  *      - UISupportedInterfaceOrientations = 세로(Portrait)만
  *      - CFBundleDevelopmentRegion = ko · CFBundleLocalizations = ["ko"] (App Store 언어 표시: 영어 → 한국어)
- *      - CFBundleShortVersionString = 2.1.0 (고정 문자열 — 워크플로의 MARKETING_VERSION 값과 무관하게 2.1.0으로 표기)
+ *      - CFBundleShortVersionString = 2.2.0 (고정 문자열 — 워크플로의 MARKETING_VERSION 값과 무관하게 2.2.0으로 표기)
  *   2) AppIcon.appiconset/AppIcon-512@2x.png ← assets/appicon-1024.png (1024×1024, 알파 없음)
  *   3) Splash.imageset/splash-2732x2732*.png ← assets/splash-2732x2732.png
  *   4) App.xcodeproj/project.pbxproj
  *      - TARGETED_DEVICE_FAMILY = 1 (iPhone 전용 — iPad 스크린샷·레이아웃 요구 제거)
- *      - MARKETING_VERSION = 2.1.0
+ *      - MARKETING_VERSION = 2.2.0
+ *      - CODE_SIGN_ENTITLEMENTS = App/App.entitlements · SystemCapabilities com.apple.SignInWithApple
+ *   5) App/App.entitlements — Sign in with Apple entitlement (com.apple.developer.applesignin = [Default])
+ *   6) @capacitor-community/apple-sign-in Plugin.swift 하드닝 (idempotent · MUJE_PATCHED)
+ *      - identityToken!/authorizationCode! 강제 언랩 제거 (nil 이면 reject)
+ *      - 사용자 취소(ASAuthorizationError.canceled)를 code="canceled" 로 구분
  *
  * 참고: In-App Purchase capability(Project Target → Signing & Capabilities → + Capability → In-App Purchase)와
  *       RevenueCat API 키는 PAID_IAP_SETUP.md 의 "제출 전 네이티브 연결" 단계에서 채운다.
@@ -33,6 +38,8 @@ const PBX = path.join(APP, 'App.xcodeproj', 'project.pbxproj');
 const ASSETS = path.join(APP, 'App', 'Assets.xcassets');
 const ICON_DST = path.join(ASSETS, 'AppIcon.appiconset', 'AppIcon-512@2x.png');
 const SPLASH_DIR = path.join(ASSETS, 'Splash.imageset');
+const ENTITLEMENTS = path.join(APP, 'App', 'App.entitlements');
+const APPLE_PLUGIN_SWIFT = path.join(WRAPPER, 'node_modules', '@capacitor-community', 'apple-sign-in', 'ios', 'Sources', 'SignInWithApple', 'Plugin.swift');
 
 const ICON_SRC = path.join(WRAPPER, 'assets', 'appicon-1024.png');
 const SPLASH_SRC = path.join(WRAPPER, 'assets', 'splash-2732x2732.png');
@@ -92,7 +99,7 @@ next = setString(next, 'UIUserInterfaceStyle', 'Dark');
 next = setBool(next, 'UIViewControllerBasedStatusBarAppearance', true);
 next = setString(next, 'CFBundleDevelopmentRegion', 'ko');
 next = setArray(next, 'CFBundleLocalizations', ['ko']);
-next = setString(next, 'CFBundleShortVersionString', '2.1.0');
+next = setString(next, 'CFBundleShortVersionString', '2.2.0');
 const ORNT_ALL = /(<key>UISupportedInterfaceOrientations(?:~ipad)?<\/key>\s*<array>)([\s\S]*?)(<\/array>)/g;
 next = next.replace(ORNT_ALL, '$1\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t$3');
 if (next !== xml) { fs.writeFileSync(INFO, next, 'utf8'); changed.push('Info.plist'); }
@@ -116,10 +123,114 @@ if (fs.existsSync(SPLASH_DIR)) {
 }
 
 /* ---------- 4) project.pbxproj ---------- */
+/* ---------- 5) App.entitlements — Sign in with Apple ---------- */
+const ENTITLEMENTS_XML = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
+  '<plist version="1.0">',
+  '<dict>',
+  '\t<key>com.apple.developer.applesignin</key>',
+  '\t<array>',
+  '\t\t<string>Default</string>',
+  '\t</array>',
+  '</dict>',
+  '</plist>',
+  ''
+].join('\n');
+if (!fs.existsSync(ENTITLEMENTS) || fs.readFileSync(ENTITLEMENTS, 'utf8') !== ENTITLEMENTS_XML) {
+  fs.writeFileSync(ENTITLEMENTS, ENTITLEMENTS_XML, 'utf8');
+  changed.push('App.entitlements');
+}
+
+/* ---------- 4) project.pbxproj ---------- */
+function addEntitlementSettings(pbxText) {
+  let out = pbxText;
+  if (!/CODE_SIGN_ENTITLEMENTS = App\/App\.entitlements;/.test(out)) {
+    out = out.replace(/(\t\t\t\tINFOPLIST_FILE = App\/Info\.plist;\n)/g,
+      '$1\t\t\t\tCODE_SIGN_ENTITLEMENTS = App/App.entitlements;\n'); // Debug·Release 2곳
+  }
+  if (!/com\.apple\.SignInWithApple = \{/.test(out)) {
+    out = out.replace(/(ProvisioningStyle = Automatic;\n)(\t\t\t\t\t\};)/,
+      '$1\t\t\t\t\t\tSystemCapabilities = {\n\t\t\t\t\t\t\tcom.apple.SignInWithApple = { enabled = 1; };\n\t\t\t\t\t\t};\n$2');
+  }
+  return out;
+}
+
 let pbx = fs.readFileSync(PBX, 'utf8');
 let nextPbx = pbx
   .replace(/TARGETED_DEVICE_FAMILY = "1,2";/g, 'TARGETED_DEVICE_FAMILY = 1;')
-  .replace(/MARKETING_VERSION = [^;]+;/g, 'MARKETING_VERSION = 2.1.0;');
+  .replace(/MARKETING_VERSION = [^;]+;/g, 'MARKETING_VERSION = 2.2.0;');
+nextPbx = addEntitlementSettings(nextPbx);
 if (nextPbx !== pbx) { fs.writeFileSync(PBX, nextPbx, 'utf8'); changed.push('project.pbxproj'); }
+
+/* ---------- 6) apple-sign-in 플러그인 Swift 하드닝 (idempotent) ---------- */
+function hardenApplePlugin() {
+  if (!fs.existsSync(APPLE_PLUGIN_SWIFT)) return;
+  let sw = fs.readFileSync(APPLE_PLUGIN_SWIFT, 'utf8');
+  if (sw.includes('MUJE_PATCHED')) return;
+  let out = sw;
+  const OLD_OK = [
+    '        let result = [',
+    '            "response": [',
+    '                "user": appleIDCredential.user,',
+    '                "email": appleIDCredential.email,',
+    '                "givenName": appleIDCredential.fullName?.givenName,',
+    '                "familyName": appleIDCredential.fullName?.familyName,',
+    '                "identityToken": String(data: appleIDCredential.identityToken!, encoding: .utf8),',
+    '                "authorizationCode": String(data: appleIDCredential.authorizationCode!, encoding: .utf8)',
+    '            ]',
+    '        ]'
+  ].join('\n');
+  const NEW_OK = [
+    '        // MUJE_PATCHED — identityToken nil-safe (no force unwrap)',
+    '        guard let identityTokenData = appleIDCredential.identityToken,',
+    '              let identityToken = String(data: identityTokenData, encoding: .utf8) else {',
+    '            call.reject("identity-token-missing", "error")',
+    '            self.bridge?.releaseCall(call)',
+    '            return',
+    '        }',
+    '        let authorizationCode = appleIDCredential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) } ?? ""',
+    '',
+    '        let result = [',
+    '            "response": [',
+    '                "user": appleIDCredential.user,',
+    '                "email": appleIDCredential.email,',
+    '                "givenName": appleIDCredential.fullName?.givenName,',
+    '                "familyName": appleIDCredential.fullName?.familyName,',
+    '                "identityToken": identityToken,',
+    '                "authorizationCode": authorizationCode',
+    '            ]',
+    '        ]'
+  ].join('\n');
+  if (out.includes(OLD_OK)) {
+    out = out.replace(OLD_OK, NEW_OK);
+  } else {
+    console.warn('[patch-ios] apple-sign-in Plugin.swift: identityToken 블록을 찾지 못해 하드닝을 건너뜁니다.');
+  }
+  const OLD_ERR = [
+    '        call.reject(error.localizedDescription)',
+    '        self.bridge?.releaseCall(call)'
+  ].join('\n');
+  const NEW_ERR = [
+    '        // MUJE_PATCHED — distinguish user cancel so JS can ignore it silently',
+    '        let ns = error as NSError',
+    '        if ns.domain == ASAuthorizationError.errorDomain && ns.code == ASAuthorizationError.canceled.rawValue {',
+    '            call.reject("canceled", "canceled")',
+    '        } else {',
+    '            call.reject(error.localizedDescription, "error")',
+    '        }',
+    '        self.bridge?.releaseCall(call)'
+  ].join('\n');
+  if (out.includes(OLD_ERR)) {
+    out = out.replace(OLD_ERR, NEW_ERR);
+  } else {
+    console.warn('[patch-ios] apple-sign-in Plugin.swift: 오류 핸들러 블록을 찾지 못해 취소 구분 패치를 건너뜁니다.');
+  }
+  if (out !== sw) {
+    fs.writeFileSync(APPLE_PLUGIN_SWIFT, out, 'utf8');
+    changed.push('apple-sign-in Plugin.swift');
+  }
+}
+hardenApplePlugin();
 
 console.log(changed.length ? `[patch-ios] 적용: ${changed.join(', ')}` : '[patch-ios] 이미 모두 적용되어 있습니다');

@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WRAPPER = path.resolve(__dirname, '..');
@@ -56,6 +57,39 @@ if (!html.includes(BRIDGE_TAG)) {
   console.log(`[sync-www] ${BRIDGE} 주입 완료`);
 } else {
   console.log(`[sync-www] ${BRIDGE} 는 이미 주입되어 있습니다`);
+}
+
+/* ---------- 클라우드 번들 (firebase/app + firebase/auth → IIFE, 전역 window.MujeCloud) ---------- */
+const CLOUD_SRC = path.join(WRAPPER, 'cloud', 'muje-cloud.src.js');
+const CLOUD_OUT = path.join(WWW, 'muje-cloud.js');
+const CLOUD_TAG = '<script src="muje-cloud.js" defer></script>';
+if (fs.existsSync(CLOUD_SRC)) {
+  await build({
+    entryPoints: [CLOUD_SRC],
+    bundle: true,
+    minify: true,
+    format: 'iife',
+    target: ['safari16'],
+    legalComments: 'none',
+    outfile: CLOUD_OUT,
+    logLevel: 'warning'
+  });
+  console.log(`[sync-www] muje-cloud.js 번들 완료 (${(fs.statSync(CLOUD_OUT).size / 1024).toFixed(1)} KB)`);
+  let html2 = fs.readFileSync(idxPath, 'utf8');
+  if (!html2.includes(CLOUD_TAG)) {
+    const p2 = html2.lastIndexOf('</body>');
+    if (p2 < 0) {
+      console.error('[sync-www] index.html 에 </body> 가 없어 클라우드 번들을 넣지 못했습니다.');
+      process.exit(1);
+    }
+    html2 = html2.slice(0, p2) + '  ' + CLOUD_TAG + '\n' + html2.slice(p2);
+    fs.writeFileSync(idxPath, html2, 'utf8');
+    console.log('[sync-www] muje-cloud.js 주입 완료');
+  } else {
+    console.log('[sync-www] muje-cloud.js 는 이미 주입되어 있습니다');
+  }
+} else {
+  console.warn(`[sync-www] 경고: ${CLOUD_SRC} 이 없어 클라우드 번들을 만들지 않았습니다.`);
 }
 
 const total = fs.readdirSync(WWW).reduce((n, f) => n + fs.statSync(path.join(WWW, f)).size, 0);

@@ -1,5 +1,5 @@
 /*!
- * muje-native.js — 「무제(MUJE)」 iOS(Capacitor) 네이티브 브리지 · v2.1.0
+ * muje-native.js — 「무제(MUJE)」 iOS(Capacitor) 네이티브 브리지 · v2.2.0
  *
  * · github.io 웹앱(브라우저)에서는 아무 일도 하지 않는다 (Capacitor.isNativePlatform() === false).
  * · iOS 앱(com.anna.muje)에서만 아래를 얹는다. 앱 본체(index.html)는 한 줄도 바꾸지 않고
@@ -84,7 +84,7 @@
   }
 
   /* ---------- 4) App Store 인앱 결제 브리지 (RevenueCat · StoreKit 2) ---------- */
-  var RC_IOS_API_KEY = 'REPLACE_WITH_REVENUECAT_IOS_PUBLIC_KEY'; // appl_... (RevenueCat > Project settings > API keys)
+  var RC_IOS_API_KEY = 'appl_iXgRWLhRSelrYANSRZunfRWOhEZ'; // RevenueCat iOS public SDK key (Project settings > API keys > app_.../appl_...)
   var PRO_ENTITLEMENT = 'pro';
   var Purchases = P.Purchases || P.PurchasesPlugin || null;
 
@@ -279,7 +279,7 @@
   /* ---------- 7) 디버그용 표시 ---------- */
   try {
     window.__mujeNative = {
-      version: '2.1.0',
+      version: '2.2.0',
       plugins: Object.keys(P),
       biometric: !!window.MujeBiometric,
       store: !!window.MujeStore,

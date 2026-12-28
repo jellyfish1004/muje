@@ -42,6 +42,9 @@
   li{margin:0 0 6px;}
   strong{color:#fff; font-weight:700;}
   .muted{color:var(--muted);}
+  table{width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:13.5px;}
+  th,td{border:1px solid var(--border); padding:9px 11px; text-align:left; vertical-align:top; color:#E6E6E6;}
+  th{background:#111; color:#fff; font-weight:600; white-space:nowrap;}
   hr{border:0; border-top:1px solid var(--border); margin:44px 0 22px;}
   footer{font-size:12.5px; color:var(--faint); line-height:1.8;}
   footer b{color:var(--muted); font-weight:600;}
@@ -49,10 +52,17 @@
   @media (max-width:480px){
     .wrap{padding:40px 20px 64px;}
     h1{font-size:24px;}
+    th{white-space:normal;}
   }
 </style>
 </head>
 <body>
+<!--
+  「무제」 개인정보처리방침 v3 — 초안 (2026-12-28 작성 · v2.2 클라우드 자동 백업·Apple 로그인 반영)
+  · 게시 시점에 시행일을 확정한다(현재 예정일 2026-12-30).
+  · 기본안: Apple 로그인은 이메일·이름을 요청하지 않는다(scopes 없음).
+    만약 이메일 scope를 쓰기로 바꾸면 §2 수집 항목과 App Store 개인정보 라벨에 '이메일'을 추가할 것.
+-->
 <main class="wrap">
   <div class="brand">
     <svg viewBox="0 0 48 48" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -63,74 +73,105 @@
   </div>
 
   <h1>개인정보처리방침</h1>
-  <p class="meta">시행일 2026-12-26<span>·</span>버전 2 (v2 · iOS App Store)<span>·</span>개발자 안나</p>
+  <p class="meta">시행일 2026-12-30(예정)<span>·</span>버전 3 (v2.2 · iOS App Store)<span>·</span>개발자 안나</p>
 
   <div class="summary">
-    「무제」는 <b>계정 서버 없이 기기 안에서만 동작</b>하는 개인 기록 앱입니다.
-    기록·일정·일기·지출·사진은 모두 <b>사용자의 기기 안에만 저장</b>되며,
-    개발자는 그 내용을 보거나 수집·공유하지 않습니다. 광고와 분석(트래킹) 도구도 사용하지 않습니다.
+    「무제」는 <b>기본적으로 기기 안에서만 동작</b>하는 개인 기록 앱입니다.
+    기록·일정·일기·지출·사진은 <b>사용자의 기기 안에 저장</b>되며, 광고와 분석(트래킹) 도구를 사용하지 않습니다.<br><br>
+    사용자가 원할 때만 <b>Apple로 로그인</b>해 <b>클라우드 자동 백업</b>을 켤 수 있고,
+    이때 <b>글 기록(기록·일정·일기·지출)</b>과 화면 보호 설정만 <b>Google Firebase(대한민국 서울)</b>에
+    전송되어 보관됩니다. <b>사진은 클라우드로 전송되지 않으며 기기에만 저장</b>됩니다.
+    클라우드 계정을 삭제하면 백업과 계정 정보는 <b>즉시 삭제</b>됩니다.
   </div>
 
-  <h2><span class="num">1</span>저장되는 정보</h2>
+  <h2><span class="num">1</span>기기에 저장되는 정보</h2>
   <p>사용자가 앱 안에서 직접 만든 아래 정보가 기기에 저장됩니다.</p>
   <ul>
     <li>기록, 일정, 일기, 지출 내역</li>
     <li>사용자가 첨부한 사진</li>
-    <li>아이디와 암호·4자리 숫자의 솔트 해시 값, 앱 설정값(화면 보호 시간, 생체 인증 사용 여부, 구매 확인 값 등)</li>
+    <li>아이디와 암호·4자리 숫자의 솔트 해시 값, 복구코드 해시, 앱 설정값(화면 보호 시간, 생체 인증 사용 여부, 보조 암호, 구매 확인 값, 클라우드 자동 백업 설정 등)</li>
   </ul>
   <p class="muted">암호와 4자리 숫자는 원문이 아닌 SHA-256 솔트 해시로만 저장되며, 원문은 어디에도 남지 않습니다.</p>
 
-  <h2><span class="num">2</span>저장 위치와 전송 여부</h2>
-  <p>모든 데이터는 <strong>이 기기의 앱 저장 공간</strong>에만 저장됩니다.
-  외부 서버로 전송하거나 수집하지 않으며, 회원가입·로그인도 기기 안에서만 처리됩니다.
-  앱은 오프라인에서도 동작합니다.</p>
+  <h2><span class="num">2</span>클라우드 자동 백업 — Apple로 로그인했을 때만</h2>
+  <p>클라우드 자동 백업은 <strong>선택 기능</strong>입니다. Apple로 로그인하지 않아도 「무제」의 모든 기기 기능을 그대로 쓸 수 있습니다. Apple로 로그인해 자동 백업을 켜면 아래 정보가 클라우드에 저장됩니다.</p>
+  <ul>
+    <li><strong>계정 식별자</strong>: Apple로 로그인할 때 Firebase Authentication이 만들어 내는 <strong>익명 사용자 식별자(UID)</strong>와 로그인 인증 정보. Apple이 제공하는 계정 식별자로 만들어지며, 무제는 <strong>이메일·이름·전화번호를 요청하지 않습니다.</strong></li>
+    <li><strong>백업 내용</strong>: 기록·일정·일기·지출의 내용과 화면 보호 설정(글 기록만 해당)</li>
+    <li><strong>백업 정보</strong>: 백업을 만든 시각, 항목별 건수, 크기, 무결성 확인용 해시(SHA-256), 앱 버전</li>
+  </ul>
+  <p><strong>사진은 클라우드로 전송되지 않습니다.</strong> 사진은 기기 안에만 저장되며, 기기를 바꾸거나 앱을 다시 설치하면 사진은 복원되지 않습니다.</p>
+  <p class="muted">백업은 최신본과 직전본 두 개만 보관하며, 새로 백업하면 오래된 내용은 덮어써집니다. 백업 내용은 전송 구간 암호화(TLS)로 보호되며, 로그인한 본인의 계정만 읽고 쓸 수 있도록 서버 보안 규칙으로 제한합니다.</p>
 
-  <h2><span class="num">3</span>Face ID · 생체 인증</h2>
+  <h2><span class="num">3</span>저장 위치 · 처리 위탁 · 국외 이전</h2>
+  <p>클라우드 자동 백업을 켠 경우에만, 아래 회사가 무제를 대신해 인증과 저장을 처리합니다.</p>
+  <table>
+    <tr><th>이전받는 자</th><th>국가 · 저장 위치</th><th>항목</th><th>목적 · 보관 기간</th></tr>
+    <tr>
+      <td>Google LLC (Firebase — Authentication, Cloud Firestore)</td>
+      <td>미국 법인 · 데이터 저장 리전 대한민국 서울(asia-northeast3)</td>
+      <td>익명 사용자 식별자(UID), 백업 내용(기록·일정·일기·지출·화면 보호 설정), 백업 정보(시각·건수·크기·해시)</td>
+      <td>로그인 인증과 백업 보관 · 클라우드 계정을 삭제할 때까지</td>
+    </tr>
+    <tr>
+      <td>Apple Inc. (Sign in with Apple)</td>
+      <td>미국 법인</td>
+      <td>Apple로 로그인 인증 과정의 계정 식별 정보(무제는 이메일·이름을 요청하지 않음)</td>
+      <td>Apple 계정으로 본인 확인 · Apple의 개인정보처리방침에 따름</td>
+    </tr>
+  </table>
+  <p class="muted">Google의 처리 내용은 <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase 개인정보 및 보안</a>, <a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener">Google 개인정보처리방침</a>에서 확인할 수 있습니다. 위 목적 외에 정보를 이용하거나 다른 회사에 판매·제공하지 않습니다.</p>
+
+  <h2><span class="num">4</span>수집·이용 목적과 제3자 제공</h2>
+  <ul>
+    <li><strong>이용 목적</strong>: 앱을 지우거나 기기를 바꿨을 때 기록을 다시 꺼내기(백업·복원), 클라우드 계정 관리, 계정 삭제 처리</li>
+    <li><strong>제3자 제공</strong>: 없음. 위 §3의 처리 위탁(Google·Apple) 외에 어떤 제3자에게도 정보를 제공하지 않습니다.</li>
+    <li><strong>광고·분석(트래킹)</strong>: 없음. 광고·분석 도구를 사용하지 않으며, 어떤 정보도 추적하거나 프로파일링에 쓰지 않습니다.</li>
+    <li>클라우드 자동 백업을 켜지 않으면 개발자는 어떤 기록도 받지 않습니다.</li>
+  </ul>
+
+  <h2><span class="num">5</span>Face ID · 생체 인증</h2>
   <p>설정에서 <strong>Face ID 잠금 해제</strong>를 켜면 iOS가 기기 안에서 얼굴을 확인합니다.
   앱은 얼굴 정보(생체 데이터)를 받거나 저장하지 않으며, iOS가 돌려주는 ‘확인됨/확인되지 않음’ 결과만 사용합니다.
   생체 인증을 쓰지 않거나 실패하면 4자리 암호로 잠금을 풉니다.</p>
 
-  <h2><span class="num">4</span>수집·이용 및 제3자 제공</h2>
-  <p>개발자는 <strong>수집하거나 공유하는 데이터가 없습니다.</strong> 광고·분석(트래킹) 도구를 사용하지 않으며,
-  어떤 제3자에게도 정보를 제공하지 않습니다.</p>
+  <h2><span class="num">6</span>사진과 첨부 파일</h2>
+  <p>사용자가 기록·일기 등에 사진을 첨부하면 그 사진은 <strong>기기 안의 앱 저장 공간에만</strong> 보관되며, 클라우드 자동 백업에도 포함되지 않습니다. 사용자가 사진 모아보기 화면에서 직접 확인하고 삭제할 수 있습니다.</p>
 
-  <h2><span class="num">5</span>사진과 첨부 파일</h2>
-  <p>사용자가 기록·일기 등에 사진을 첨부하면 그 사진은 기기 안의 앱 저장 공간에만 보관되며,
-  사용자가 사진 모아보기 화면에서 직접 확인하고 삭제할 수 있습니다. 사진은 외부로 전송되지 않습니다.</p>
+  <h2><span class="num">7</span>백업 파일과 내보내기 (기기)</h2>
+  <p>전체 백업·텍스트만 백업·CSV 내보내기로 만든 파일은 <strong>사용자가 선택한 위치(파일 앱, 공유 대상 등)에 저장되고 사용자가 직접 관리</strong>합니다.
+  전체 백업 파일에는 사진이 포함될 수 있으므로 사용자가 안전한 곳에 보관해 주세요. 앱은 사용자가 내보내지 않은 파일을 외부로 보내지 않습니다.</p>
 
-  <h2><span class="num">6</span>백업과 내보내기</h2>
-  <p>전체 백업·텍스트 백업·CSV 내보내기로 만든 파일은 <strong>사용자가 선택한 위치(파일 앱, 공유 대상 등)에 저장되고 사용자가 직접 관리</strong>합니다.
-  백업 파일에는 사진이 포함될 수 있으므로 사용자가 안전한 곳에 보관해 주세요. 앱은 백업 파일을 자동으로 외부로 보내지 않습니다.</p>
-
-  <h2><span class="num">7</span>App Store 인앱 결제</h2>
+  <h2><span class="num">8</span>App Store 인앱 결제</h2>
   <p>PRO(월 구독·연 구독·평생 소장) 결제는 <strong>Apple의 App Store 인앱 결제</strong>로 처리됩니다.
   개발자는 결제 수단 정보(카드 번호 등)를 받지 않으며, 구매 여부를 확인한 뒤 앱 안에 그 결과만 저장합니다.
   결제·환불·구독 관리는 Apple 계정의 구독 설정에서 할 수 있습니다.</p>
 
-  <h2><span class="num">8</span>클라우드 백업 (예정)</h2>
-  <p>클라우드 자동 백업은 <strong>아직 제공하지 않습니다.</strong> 추후 PRO 기능으로 제공하게 되면
-  이 방침을 개정하고 시행 전에 앱 안에서 먼저 안내합니다. 그 전까지는 어떤 기록도 개발자의 서버로 보내지 않습니다.</p>
+  <h2><span class="num">9</span>클라우드 데이터 보관과 삭제</h2>
+  <ul>
+    <li><strong>자동 백업 끄기</strong> 또는 <strong>Apple 로그인 해제</strong>: 더 이상 새로 백업하지 않습니다. 이미 클라우드에 있는 백업은 남아 있으며, 다시 Apple로 로그인하면 이어서 쓰거나 복원할 수 있습니다.</li>
+    <li><strong>클라우드 계정 삭제</strong>(설정 → 클라우드 → 계정 관리 → 클라우드 계정 삭제): Apple로 다시 한번 확인한 뒤, 클라우드에 보관된 백업(최신·직전)과 사용자 문서, Firebase Authentication 계정을 <strong>즉시 삭제</strong>합니다. 되돌릴 수 없습니다.</li>
+    <li><strong>기기의 기록은 별도</strong>입니다. 클라우드 계정을 삭제해도 이 기기에 저장된 기록·사진은 남습니다. 기기 기록까지 지우려면 <strong>회원 탈퇴</strong>를 함께 사용하세요(클라우드에 연결돼 있으면 클라우드 계정과 백업도 함께 삭제됩니다).</li>
+    <li>Apple 계정의 ‘Sign in with Apple’ 연결은 iPhone의 <strong>설정 → Apple 계정 → Sign in with Apple</strong>에서 직접 끊을 수 있습니다.</li>
+  </ul>
 
-  <h2><span class="num">9</span>삭제</h2>
-  <p>회원 탈퇴를 하거나 기기에서 앱을 삭제하면, 기기에 저장된 기록·일정·일기·지출·사진·계정 정보가 <strong>즉시 삭제</strong>되며 되돌릴 수 없습니다.
-  사용자가 직접 내보낸 백업 파일은 사용자가 보관하고 있는 한 남아 있으므로 필요 없다면 함께 삭제해 주세요.</p>
+  <h2><span class="num">10</span>이용자의 권리</h2>
+  <p>사용자는 언제든 앱 안에서 자동 백업을 끄거나, Apple 로그인을 해제하거나, 클라우드 계정과 백업을 삭제할 수 있습니다. 기기에 저장된 정보도 회원 탈퇴로 즉시 삭제할 수 있습니다. 클라우드에 보관된 정보의 확인·삭제를 요청하려면 아래 문의 이메일로 연락해 주세요.</p>
 
-  <h2><span class="num">10</span>아동의 개인정보</h2>
-  <p>「무제」는 아동으로부터 개인정보를 수집하지 않으며, 어떤 사용자 정보도 서버로 수집하지 않습니다.</p>
+  <h2><span class="num">11</span>아동의 개인정보</h2>
+  <p>「무제」는 아동을 대상으로 하지 않으며, 아동의 개인정보를 알면서 수집하지 않습니다. 클라우드 자동 백업은 Apple 계정으로 본인 확인을 한 사용자만 켤 수 있습니다.</p>
 
-  <h2><span class="num">11</span>방침의 변경</h2>
-  <p>추후 클라우드 백업 등 서버나 제3자 서비스가 관여하는 기능을 도입하는 경우,
-  이 방침을 개정하고 <strong>시행 전 앱 안에서 먼저 안내(사전 고지)</strong>합니다.
-  변경된 방침은 이 페이지에 시행일과 함께 게시됩니다.</p>
+  <h2><span class="num">12</span>방침의 변경</h2>
+  <p>기능이나 제3자 서비스가 바뀌어 이 방침을 고쳐야 할 때는 <strong>시행 전에 앱 안에서 먼저 안내</strong>하고, 변경된 방침을 이 페이지에 시행일과 함께 게시합니다.</p>
 
-  <h2><span class="num">12</span>문의</h2>
+  <h2><span class="num">13</span>문의</h2>
   <p>개인정보처리방침에 관한 문의는 아래 이메일로 보내 주세요.</p>
   <p>개발자 안나 · 이메일 <a href="mailto:jellyfish202526@gmail.com">jellyfish202526@gmail.com</a></p>
 
   <hr>
   <footer>
     <b>「무제」</b> · 개발자 안나<br>
-    시행일 2026-12-26 · © 2026 안나
+    시행일 2026-12-30(예정) · 버전 3 · © 2026 안나
   </footer>
 </main>
 </body>
