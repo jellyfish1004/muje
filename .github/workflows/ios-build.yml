@@ -1,86 +1,101 @@
-# ─────────────────────────────────────────────────────────────────────────────
-# 「무제」 iOS 빌드 · App Store Connect 업로드 (초안 · macOS 러너에서 실행)
-#
-# 이 파일은 jellyfish1004/muje 저장소의 `.github/workflows/ios-build.yml` 이다.
-#   · 저장소 루트: index.html(v2) · privacy.html · support.html · terms.html · icon-512.png · apple-touch-icon.png
-#   · 저장소의 `ios-wrapper/` 폴더: package.json, capacitor.config.json, muje-native.js, scripts/, assets/, www/ …
-#     (ios/App Xcode 프로젝트는 저장소에 없으므로 러너에서 `npx cap add ios` 로 생성한다 · package-lock.json 이 없어 `npm install` 사용)
-#
-# 준비물 (GitHub 저장소 → Settings → Secrets and variables → Actions):
-#   APPLE_TEAM_ID      : Apple Developer 계정의 Team ID (10자리, 예: A1B2C3D4E5)
-#   ASC_KEY_ID         : App Store Connect API 키 ID (Users and Access → Integrations → App Store Connect API)
-#   ASC_ISSUER_ID      : App Store Connect API Issuer ID (같은 화면 상단)
-#   ASC_PRIVATE_KEY    : AuthKey_<KEY_ID>.p8 파일 내용 (PEM 원문 그대로 OR base64 — 둘 다 자동 인식)
-#   * API 키 역할은 최소 'App Manager' + 'Developer' 이상이어야 프로비저닝 생성/업로드가 된다.
-#   * RevenueCat 공개 키는 `ios/muje-native.js` 의 RC_IOS_API_KEY 에 채운다 (PAID_IAP_SETUP.md 참고).
-#
-# 빌드 번호: 수동 실행 시 build_number 입력값, 없으면 GitHub run_number.
-# 트리거: Actions 탭의 Run workflow, 또는 `ios-v*` 태그 푸시.
-# ─────────────────────────────────────────────────────────────────────────────
 name: iOS Build & Upload
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 「무제」 iOS 빌드 · App Store Connect 업로드 (macOS 러너에서 실행)
+#
+# · Manual trigger only (workflow_dispatch): Actions 탭 → 이 워크플로 → Run workflow.
+# · 필요한 GitHub Secrets (Settings → Secrets and variables → Actions)
+#     ASC_KEY_ID                      App Store Connect API Key 의 Key ID (10자)
+#     ASC_ISSUER_ID                   Issuer ID (UUID)
+#     ASC_PRIVATE_KEY                 AuthKey_XXXXXXXXXX.p8 파일 내용 (PEM 원문 그대로 OR base64 — 둘 다 자동 인식)
+#     APPLE_TEAM_ID                   Apple Developer Team ID (10자)
+#   (선택 · 수동 서명을 쓰고 싶을 때만)
+#     IOS_DIST_CERT_P12_BASE64        Apple Distribution .p12 (base64)
+#     IOS_DIST_CERT_PASSWORD          .p12 암호
+#     IOS_PROVISIONING_PROFILE_BASE64 App Store .mobileprovision (base64)
+#
+# · 저장소 루트: index.html(v2.2) · privacy.html · support.html · terms.html · icon-512.png · apple-touch-icon.png
+# · ios-wrapper/ : package.json, capacitor.config.json, muje-native.js, cloud/, scripts/, assets/, www/ …
+#   (ios/App Xcode 프로젝트는 저장소에 없으므로 러너에서 `npx cap add ios` 로 생성한다 · package-lock.json 이 없어 `npm install` 사용)
+# · CODE_SIGNING_ALLOWED=NO 아카이브는 ProcessProductPackaging 이 돌지 않아 App.entitlements(Sign in with Apple)가
+#   빠진다 → export 전에 App.entitlements 를 주입하고, 서명된 .ipa 를 검증한 뒤에만 업로드한다. (소통 1.0.1 빌드 9 검증 방식)
+# ─────────────────────────────────────────────────────────────────────────────
 
 on:
   workflow_dispatch:
     inputs:
+      upload:
+        description: "App Store Connect 로 업로드 (끄면 .ipa 파일만 만들어 Actions 아티팩트로 받음)"
+        type: boolean
+        default: true
       build_number:
-        description: "CFBundleVersion (비우면 run_number)"
-        required: false
+        description: "빌드 번호 (비우면 GitHub 실행 번호 사용 · 같은 버전에서 이전보다 커야 함)"
+        type: string
         default: ""
-  push:
-    tags:
-      - "ios-v*"
 
 concurrency:
-  group: ios-build-${{ github.ref }}
+  group: ios-app-store-release
   cancel-in-progress: false
 
 permissions:
   contents: read
 
-env:
-  NODE_VERSION: "24"
-  IOS_DIR: ios-wrapper  # 저장소 안에서 Capacitor 래퍼가 있는 폴더
-  SCHEME: App
-  MARKETING_VERSION: "2.0.0"
-
 jobs:
-  archive-and-upload:
-    name: Archive · Export · Upload to App Store Connect
+  build-ios:
+    name: Archive & Upload (macos-latest)
     runs-on: macos-26-intel
-    timeout-minutes: 60
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: ios-wrapper
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY || secrets.ASK_PRIVATE_KEY }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      IOS_DIST_CERT_P12_BASE64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+      IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+      IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+      UPLOAD_TO_ASC: ${{ inputs.upload }}
+      BUILD_NUMBER_INPUT: ${{ inputs.build_number }}
+
+      XCODE_PROJECT: ios/App/App.xcodeproj
+      XCODE_SCHEME: App
+      BUNDLE_ID: com.anna.muje
+      MARKETING_VERSION: "2.2.0"
+
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup Node
+      - name: Show toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version || true
+
+      - name: Setup Node 24
         uses: actions/setup-node@v7
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version: "24"
 
-      - name: Select Xcode
-        run: |
-          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-          xcodebuild -version
-          swift --version
-
-      - name: Install JS dependencies
-        working-directory: ${{ env.IOS_DIR }}
+      - name: Install Capacitor dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Sync web bundle · add/sync iOS project · patch Info.plist & assets
-        working-directory: ${{ env.IOS_DIR }}
-        run: |
-          npm run sync:www
-          if [ ! -d ios/App ]; then npx cap add ios; fi
-          npx cap sync ios
-          npm run patch:ios
+      - name: Build local www bundle (repo web files → ios-wrapper/www)
+        run: node scripts/sync-www.mjs
 
-      - name: Check required secrets & write App Store Connect API key (.p8)
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY || secrets.ASK_PRIVATE_KEY }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      - name: Add iOS project if missing (Capacitor)
+        run: |
+          if [ ! -d ios/App ]; then npx cap add ios; fi
+
+      - name: Capacitor sync iOS (www → App/App/public, plugins → Package.swift)
+        run: npx cap sync ios
+
+      - name: Patch iOS project (Info.plist · App entitlements · App icon · Launch splash)
+        run: node scripts/patch-ios.mjs
+
+      - name: Check required secrets & write API key
         run: |
           set -euo pipefail
           for v in ASC_KEY_ID ASC_ISSUER_ID ASC_PRIVATE_KEY APPLE_TEAM_ID; do
@@ -89,107 +104,254 @@ jobs:
               exit 1
             fi
           done
-          mkdir -p "$RUNNER_TEMP/asc_keys"
-          chmod 700 "$RUNNER_TEMP/asc_keys"
+          echo "::add-mask::$ASC_KEY_ID"
+          echo "::add-mask::$ASC_ISSUER_ID"
+          echo "::add-mask::$APPLE_TEAM_ID"
+          KEY_DIR="$RUNNER_TEMP/asc_keys"
+          mkdir -p "$KEY_DIR"
+          chmod 700 "$KEY_DIR"
           # 스마트 .p8 처리: PEM 원문(-----BEGIN PRIVATE KEY-----)이면 그대로, 아니면 base64 로 보고 디코드
           if printf '%s' "$ASC_PRIVATE_KEY" | grep -q "BEGIN PRIVATE KEY"; then
-            printf '%s\n' "$ASC_PRIVATE_KEY" > "$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8"
+            printf '%s\n' "$ASC_PRIVATE_KEY" > "$KEY_DIR/AuthKey_${ASC_KEY_ID}.p8"
           else
-            printf '%s' "$ASC_PRIVATE_KEY" | tr -d ' \n\r' | base64 --decode > "$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8" 2>/dev/null || true
+            printf '%s' "$ASC_PRIVATE_KEY" | tr -d ' \n\r' | base64 --decode > "$KEY_DIR/AuthKey_${ASC_KEY_ID}.p8" 2>/dev/null || true
           fi
-          chmod 600 "$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8"
-          # (disabled broken attempt 1) 
+          chmod 600 "$KEY_DIR/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s' 'IyEvYmluL2Jhc2gKc2V0IC1ldW8gcGlwZWZhaWwKS0Q9IiR7S0VZX0RJUjotJFJVTk5FUl9URU1QL2FzY19rZXlzfSIKS0VZPSIkS0QvQXV0aEtleV8ke0FTQ19LRVlfSUR9LnA4IgpSQVc9IiRLRVkucmF3IgpwcmludGYgJyVzJyAiJEFTQ19QUklWQVRFX0tFWSIgfCB0ciAtZCAnXHInID4gIiRSQVciCnBlcmwgLTA3NzcgLW5lICdpZiAoLygtLS0tLUJFR0lOIFBSSVZBVEUgS0VZLS0tLS0uKj8tLS0tLUVORCBQUklWQVRFIEtFWS0tLS0tKS9zKSB7IHByaW50ICIkMVxuIiB9JyAiJFJBVyIgPiAiJEtFWS5jbGVhbiIgMj4vZGV2L251bGwgfHwgdHJ1ZQppZiBbICEgLXMgIiRLRVkuY2xlYW4iIF07IHRoZW4KICBwcmludGYgJyVzJyAiJEFTQ19QUklWQVRFX0tFWSIgfCB0ciAtZCAnIFxuXHJcdCcgfCBiYXNlNjQgLS1kZWNvZGUgPiAiJEtFWS5iNjQiIDI+L2Rldi9udWxsIHx8IHRydWUKICBwZXJsIC0wNzc3IC1uZSAnaWYgKC8oLS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0tLio/LS0tLS1FTkQgUFJJVkFURSBLRVktLS0tLSkvcykgeyBwcmludCAiJDFcbiIgfScgIiRLRVkuYjY0IiA+ICIkS0VZLmNsZWFuIiAyPi9kZXYvbnVsbCB8fCB0cnVlCmZpCmlmIFsgLXMgIiRLRVkuY2xlYW4iIF07IHRoZW4KICBtdiAiJEtFWS5jbGVhbiIgIiRLRVkiCiAgY2htb2QgNjAwICIkS0VZIgogIGVjaG8gInA4IHJlYWR5OiAkKHdjIC1sIDwgIiRLRVkiIHwgdHIgLWQgJyAnKSBsaW5lcyAvICQod2MgLWMgPCAiJEtFWSIgfCB0ciAtZCAnICcpIGJ5dGVzIC8gaGVhZGVyIG9rIgogIGV4aXQgMApmaQplY2hvICI6OmVycm9yOjpBU0NfUFJJVkFURV9LRVkg66W8IC5wOCDroZwg7ZW07ISd7ZWY7KeAIOuqu+2WiOyKteuLiOuLpCAoUEVNL2Jhc2U2NCDtmJXsi50g7ZmV7J24KSIKZWNobyAiZGlhZzogbGVuPSR7I0FTQ19QUklWQVRFX0tFWX0gbGluZXM9JChwcmludGYgJyVzJyAiJEFTQ19QUklWQVRFX0tFWSIgfCB3YyAtbCB8IHRyIC1kICcgJykgaGFzQmVnaW49JChwcmludGYgJyVzJyAiJEFTQ19QUklWQVRFX0tFWSIgfCBncmVwIC1jICdCRUdJTiBQUklWQVRFIEtFWScgfHwgdHJ1ZSkgaGFzRW5kPSQocHJpbnRmICclcycgIiRBU0NfUFJJVkFURV9LRVkiIHwgZ3JlcCAtYyAnRU5EIFBSSVZBVEUgS0VZJyB8fCB0cnVlKSBkZWNvZGVkQnl0ZXM9JCggWyAtZiAiJEtFWS5iNjQiIF0gJiYgd2MgLWMgPCAiJEtFWS5iNjQiIHwgdHIgLWQgJyAnIHx8IGVjaG8gMCApIGRlY29kZWRIYXNCZWdpbj0kKGdyZXAgLWMgJ0JFR0lOIFBSSVZBVEUgS0VZJyAiJEtFWS5iNjQiIDI+L2Rldi9udWxsIHx8IHRydWUpIgpjYXNlICIkQVNDX1BSSVZBVEVfS0VZIiBpbiAkJ1xuJyp8JCdccicqfCcgJyopIGVjaG8gImRpYWc6IGxlYWRpbmdXaGl0ZXNwYWNlPXllcyI7OyAqKSBlY2hvICJkaWFnOiBsZWFkaW5nV2hpdGVzcGFjZT1ubyI7OyBlc2FjCmV4aXQgMQo=' | base64 --decode > "$KEY_DIR/keyfix.sh"; KEY_DIR="$KEY_DIR" bash "$KEY_DIR/keyfix.sh"
+          {
+            echo "ASC_KEY_PATH=$KEY_DIR/AuthKey_${ASC_KEY_ID}.p8"
+            echo "ARCHIVE_PATH=$RUNNER_TEMP/muje.xcarchive"
+            echo "EXPORT_PATH=$RUNNER_TEMP/muje-export"
+          } >> "$GITHUB_ENV"
 
-          # (disabled broken attempt 2)
-          # (disabled broken attempt 3) else echo "::error::ASC_PRIVATE_KEY 를 .p8 로 해석하지 못했습니다 (PEM/base64 형식 확인)"; echo "diag: len=${#ASC_PRIVATE_KEY} lines=$(printf '%s' "$ASC_PRIVATE_KEY" | wc -l | tr -d ' ') hasBegin=$(printf '%s' "$ASC_PRIVATE_KEY" | grep -c 'BEGIN PRIVATE KEY' || true) hasEnd=$(printf '%s' "$ASC_PRIVATE_KEY" | grep -c 'END PRIVATE KEY' || true) decodedBytes=$(wc -c < "$KEY" | tr -d ' ') decodedHasBegin=$(grep -c 'BEGIN PRIVATE KEY' "$KEY" 2>/dev/null || true)"; case "$ASC_PRIVATE_KEY" in $'
-          # (disabled broken attempt 4)
-          # (disabled broken attempt 5)
-          printf '%s' 'IyEvYmluL2Jhc2gKc2V0IC1ldW8gcGlwZWZhaWwKS0Q9IiR7S0VZX0RJUjotJFJVTk5FUl9URU1QL2FzY19rZXlzfSIKS0VZPSIkS0QvQXV0aEtleV8ke0FTQ19LRVlfSUR9LnA4IgpSQVc9IiRLRVkucmF3IgpwcmludGYgJyVzJyAiJEFTQ19QUklWQVRFX0tFWSIgfCB0ciAtZCAnXHInID4gIiRSQVciCnBlcmwgLTA3NzcgLW5lICdpZiAoLygtLS0tLUJFR0lOIFBSSVZBVEUgS0VZLS0tLS0uKj8tLS0tLUVORCBQUklWQVRFIEtFWS0tLS0tKS9zKSB7IHByaW50ICIkMVxuIiB9JyAiJFJBVyIgPiAiJEtFWS5jbGVhbiIgMj4vZGV2L251bGwgfHwgdHJ1ZQppZiBbICEgLXMgIiRLRVkuY2xlYW4iIF07IHRoZW4KICBwcmludGYgJyVzJyAiJEFTQ19QUklWQVRFX0tFWSIgfCB0ciAtZCAnIFxuXHJcdCcgfCBiYXNlNjQgLS1kZWNvZGUgPiAiJEtFWS5iNjQiIDI+L2Rldi9udWxsIHx8IHRydWUKICBwZXJsIC0wNzc3IC1uZSAnaWYgKC8oLS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0tLio/LS0tLS1FTkQgUFJJVkFURSBLRVktLS0tLSkvcykgeyBwcmludCAiJDFcbiIgfScgIiRLRVkuYjY0IiA+ICIkS0VZLmNsZWFuIiAyPi9kZXYvbnVsbCB8fCB0cnVlCmZpCmlmIFsgLXMgIiRLRVkuY2xlYW4iIF07IHRoZW4KICBtdiAiJEtFWS5jbGVhbiIgIiRLRVkiCiAgY2htb2QgNjAwICIkS0VZIgogIGVjaG8gInA4IHJlYWR5OiAkKHdjIC1sIDwgIiRLRVkiIHwgdHIgLWQgJyAnKSBsaW5lcyAvICQod2MgLWMgPCAiJEtFWSIgfCB0ciAtZCAnICcpIGJ5dGVzIC8gaGVhZGVyIG9rIgogIGV4aXQgMApmaQplY2hvICI6OmVycm9yOjpBU0NfUFJJVkFURV9LRVkg66W8IC5wOCDroZwg7ZW07ISd7ZWY7KeAIOuqu+2WiOyKteuLiOuLpCAoUEVNL2Jhc2U2NCDtmJXsi50g7ZmV7J24KSIKZWNobyAiZGlhZzogbGVuPSR7I0FTQ19QUklWQVRFX0tFWX0gbGluZXM9JChwcmludGYgJyVzJyAiJEFTQ19QUklWQVRFX0tFWSIgfCB3YyAtbCB8IHRyIC1kICcgJykgaGFzQmVnaW49JChwcmludGYgJyVzJyAiJEFTQ19QUklWQVRFX0tFWSIgfCBncmVwIC1jICdCRUdJTiBQUklWQVRFIEtFWScgfHwgdHJ1ZSkgaGFzRW5kPSQocHJpbnRmICclcycgIiRBU0NfUFJJVkFURV9LRVkiIHwgZ3JlcCAtYyAnRU5EIFBSSVZBVEUgS0VZJyB8fCB0cnVlKSBkZWNvZGVkQnl0ZXM9JCggWyAtZiAiJEtFWS5iNjQiIF0gJiYgd2MgLWMgPCAiJEtFWS5iNjQiIHwgdHIgLWQgJyAnIHx8IGVjaG8gMCApIGRlY29kZWRIYXNCZWdpbj0kKGdyZXAgLWMgJ0JFR0lOIFBSSVZBVEUgS0VZJyAiJEtFWS5iNjQiIDI+L2Rldi9udWxsIHx8IHRydWUpIgpjYXNlICIkQVNDX1BSSVZBVEVfS0VZIiBpbiAkJ1xuJyp8JCdccicqfCcgJyopIGVjaG8gImRpYWc6IGxlYWRpbmdXaGl0ZXNwYWNlPXllcyI7OyAqKSBlY2hvICJkaWFnOiBsZWFkaW5nV2hpdGVzcGFjZT1ubyI7OyBlc2FjCmV4aXQgMQo=' | base64 --decode > "$RUNNER_TEMP/asc_keys/keyfix.sh"; KEY_DIR="$RUNNER_TEMP/asc_keys" bash "$RUNNER_TEMP/asc_keys/keyfix.sh"; ls -la "$RUNNER_TEMP/asc_keys"
-
-      - name: Stamp build number (CFBundleVersion)
-        working-directory: ${{ env.IOS_DIR }}/ios/App
+      - name: Configure signing (cloud-managed by default · manual if .p12 secret is present)
         run: |
-          BUILD="${{ github.event.inputs.build_number }}"
-          if [ -z "$BUILD" ]; then BUILD="${GITHUB_RUN_NUMBER}"; fi
-          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${BUILD}" App/Info.plist
-          echo "BUILD_NUMBER=${BUILD}" >> "$GITHUB_ENV"
-          echo "CFBundleVersion -> ${BUILD}"
+          set -euo pipefail
+          if [ -n "${IOS_DIST_CERT_P12_BASE64:-}" ]; then
+            echo "SIGN_MODE=manual" >> "$GITHUB_ENV"
+            KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+            KEYCHAIN_PW="$(openssl rand -base64 24)"
+            security create-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN"
+            security set-keychain-settings -lut 21600 "$KEYCHAIN"
+            security unlock-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN"
+            printf '%s' "$IOS_DIST_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/dist.p12"
+            security import "$RUNNER_TEMP/dist.p12" -k "$KEYCHAIN" -P "$IOS_DIST_CERT_PASSWORD" \
+              -T /usr/bin/codesign -T /usr/bin/security
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PW" "$KEYCHAIN" > /dev/null
+            security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+            if [ -z "${IOS_PROVISIONING_PROFILE_BASE64:-}" ]; then
+              echo "::error::수동 서명에는 IOS_PROVISIONING_PROFILE_BASE64 도 필요합니다"; exit 1
+            fi
+            printf '%s' "$IOS_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/dist.mobileprovision"
+            mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+            PROFILE_UUID="$(security cms -D -i "$RUNNER_TEMP/dist.mobileprovision" | plutil -extract UUID raw -)"
+            cp "$RUNNER_TEMP/dist.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/${PROFILE_UUID}.mobileprovision"
+            {
+              echo "PROFILE_UUID=$PROFILE_UUID"
+              echo "KEYCHAIN_PATH=$KEYCHAIN"
+            } >> "$GITHUB_ENV"
+            echo "서명 방식: 수동 (Apple Distribution .p12 + 프로파일 $PROFILE_UUID)"
+          else
+            echo "SIGN_MODE=cloud" >> "$GITHUB_ENV"
+            echo "서명 방식: 클라우드 관리 (App Store Connect API Key 로 Xcode 가 인증서·프로파일 자동 생성)"
+          fi
 
-      - name: Archive (Release · unsigned archive · signing happens at export)
-        working-directory: ${{ env.IOS_DIR }}/ios/App
-        env:
-          DEV_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      - name: Archive (xcodebuild)
         run: |
-          set -o pipefail
-          # 아카이브는 '서명 없이'(CODE_SIGNING_ALLOWED=NO) Release .xcarchive 만 만든다.
-          # (Xcode 자동 서명은 archive 단계에서 '개발용' 프로파일을 요구해서,
-          #  등록된 기기가 0대인 새 Apple Developer 계정에서는
-          #  "Your team has no devices" / "No profiles for ... were found" 로 실패한다.)
-          # 실제 App Store 배포 서명(Apple Distribution)은 아래 Export 단계가
-          # -exportArchive + App Store Connect API 키(-allowProvisioningUpdates)로 처리한다.
-          xcodebuild archive \
-            -project App.xcodeproj \
-            -scheme "${SCHEME}" \
-            -configuration Release \
-            -destination "generic/platform=iOS" \
-            -archivePath "$RUNNER_TEMP/Muje.xcarchive" \
-            DEVELOPMENT_TEAM="${DEV_TEAM}" \
-            MARKETING_VERSION="${MARKETING_VERSION}" \
-            CURRENT_PROJECT_VERSION="${BUILD_NUMBER}" \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            | tee "$RUNNER_TEMP/archive.log"
-          grep -q "ARCHIVE SUCCEEDED" "$RUNNER_TEMP/archive.log"
+          set -euo pipefail
+          BUILD_NUMBER="${BUILD_NUMBER_INPUT:-$GITHUB_RUN_NUMBER}"
+          echo "빌드 번호: $BUILD_NUMBER · 버전: $MARKETING_VERSION"
+          COMMON=(
+            -project "$XCODE_PROJECT"
+            -scheme "$XCODE_SCHEME"
+            -configuration Release
+            -destination "generic/platform=iOS"
+            -archivePath "$ARCHIVE_PATH"
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
+            MARKETING_VERSION="$MARKETING_VERSION"
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID"
+            TARGETED_DEVICE_FAMILY=1
+          )
+          if [ "$SIGN_MODE" = "manual" ]; then
+            xcodebuild "${COMMON[@]}" \
+              CODE_SIGN_STYLE=Manual \
+              CODE_SIGN_IDENTITY="Apple Distribution" \
+              PROVISIONING_PROFILE_SPECIFIER="$PROFILE_UUID" \
+              OTHER_CODE_SIGN_FLAGS="--keychain $KEYCHAIN_PATH" \
+              archive
+          else
+            # 클라우드 서명: 아카이브는 '서명 없이' Release .xcarchive 만 만든다.
+            # (Xcode 자동 서명은 archive 단계에서 '개발용' 프로파일을 요구해서,
+            #  등록된 기기가 0대인 새 Apple Developer 계정에서는
+            #  "No profiles for ... were found" / "Your team has no devices" 로 실패한다.
+            #  CODE_SIGN_IDENTITY=Apple Distribution 을 직접 넘기면 자동 서명과 충돌한다.)
+            # 실제 App Store 배포 서명(Apple Distribution)은 아래 Export 단계가
+            # -exportArchive + App Store Connect API 키(-allowProvisioningUpdates)로 처리한다.
+            xcodebuild "${COMMON[@]}" \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              archive
+          fi
 
-      - name: Write ExportOptions.plist
-        env:
-          DEV_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      - name: Inject entitlements into unsigned archive
         run: |
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          set -euo pipefail
+          # CODE_SIGNING_ALLOWED=NO 아카이브는 ProcessProductPackaging 이 돌지 않아 entitlements 가 비어 있고,
+          # 그대로 -exportArchive 하면 profile 기본값 4개만 서명된다. → export 전에 App.entitlements 를 주입한다.
+          # (Xcode 는 exportArchive 재서명 시 아카이브 앱의 기존 서명/archived-expanded-entitlements.xcent 를 보존한다.)
+          APP_PATH="$ARCHIVE_PATH/Products/Applications/App.app"
+          ENT_FILE="ios/App/App/App.entitlements"
+          echo "── Injecting entitlements into unsigned archive ($ENT_FILE) ──"
+          cat "$ENT_FILE"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "::error::아카이브에서 App.app 을 찾지 못했습니다: $APP_PATH"
+            ls -la "$ARCHIVE_PATH/Products/Applications" || true
+            exit 1
+          fi
+          # exportArchive 가 읽는 확장 entitlements 파일 배치
+          cp "$ENT_FILE" "$APP_PATH/archived-expanded-entitlements.xcent"
+          # 중첩 프레임워크가 무서명 상태로 있으면 안쪽부터 ad-hoc 서명
+          if [ -d "$APP_PATH/Frameworks" ]; then
+            find "$APP_PATH/Frameworks" -maxdepth 1 -name '*.framework' -print0 | while IFS= read -r -d '' fw; do
+              echo "ad-hoc sign nested framework: $fw"
+              codesign --force --sign - "$fw" || true
+            done
+          fi
+          codesign --force --sign - --generate-entitlement-der --entitlements "$ENT_FILE" "$APP_PATH"
+          echo "── Archive app entitlements after injection ──"
+          codesign -d --entitlements :- "$APP_PATH" || true
+          if ! codesign -d --entitlements :- "$APP_PATH" 2>/dev/null | grep -q 'com.apple.developer.applesignin'; then
+            echo "::error::아카이브 앱에 entitlement 주입 후에도 com.apple.developer.applesignin 이 보이지 않습니다."
+            exit 1
+          fi
+          echo "✓ 아카이브 앱에 com.apple.developer.applesignin entitlement 주입 완료"
+
+      - name: Export signed .ipa (verification export before upload)
+        run: |
+          set -euo pipefail
+          SIGNING_STYLE="automatic"
+          if [ "$SIGN_MODE" = "manual" ]; then SIGNING_STYLE="manual"; fi
+
+          PLIST="$RUNNER_TEMP/ExportOptions.plist"
+          cat > "$PLIST" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
           <dict>
             <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
-            <key>signingStyle</key><string>automatic</string>
-            <key>teamID</key><string>${DEV_TEAM}</string>
+            <key>destination</key><string>export</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key><string>${SIGNING_STYLE}</string>
             <key>uploadSymbols</key><true/>
-            <key>stripSwiftSymbols</key><true/>
             <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>stripSwiftSymbols</key><true/>
           </dict>
           </plist>
           PLIST
-          # 참고: 아주 오래된 Xcode 에서 method 값이 거부되면 app-store 로 바꾸고,
-          #       destination 을 export 로 바꾼 뒤 아래 altool 업로드 단계를 쓰면 된다.
+          if [ "$SIGN_MODE" = "manual" ]; then
+            /usr/libexec/PlistBuddy -c "Add :provisioningProfiles dict" "$PLIST"
+            /usr/libexec/PlistBuddy -c "Add :provisioningProfiles:${BUNDLE_ID} string ${PROFILE_UUID}" "$PLIST"
+          fi
 
-      - name: Export & upload to App Store Connect
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: |
-          set -o pipefail
+          AUTH=(-authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          rm -rf "$EXPORT_PATH"
           xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/Muje.xcarchive" \
-            -exportPath "$RUNNER_TEMP/export" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/asc_keys/AuthKey_${ASC_KEY_ID}.p8" \
-            -authenticationKeyID "${ASC_KEY_ID}" \
-            -authenticationKeyIssuerID "${ASC_ISSUER_ID}" \
-            | tee "$RUNNER_TEMP/export.log"
-          grep -q "EXPORT SUCCEEDED" "$RUNNER_TEMP/export.log"
-          ls -la "$RUNNER_TEMP/export" || true
+            -archivePath "$ARCHIVE_PATH" \
+            -exportOptionsPlist "$PLIST" \
+            -exportPath "$EXPORT_PATH" \
+            -allowProvisioningUpdates "${AUTH[@]}"
 
-      - name: Upload IPA as workflow artifact (진단용 · 14일 보관)
+          echo "── 내보낸 파일 ──"
+          ls -la "$EXPORT_PATH" || true
+
+      - name: Verify Sign in with Apple entitlement in signed .ipa
+        run: |
+          set -euo pipefail
+          echo "── 서명된 앱의 entitlements 검증 (com.apple.developer.applesignin) ──"
+          IPA="$(find "$EXPORT_PATH" -maxdepth 2 -name '*.ipa' 2>/dev/null | head -n 1 || true)"
+          if [ -z "$IPA" ]; then
+            echo "::error::검증할 .ipa 를 찾지 못했습니다 (export 단계 확인 필요)."
+            ls -la "$EXPORT_PATH" || true
+            exit 1
+          fi
+          WORK="$RUNNER_TEMP/entitlements-check"
+          rm -rf "$WORK"; mkdir -p "$WORK"
+          unzip -q "$IPA" -d "$WORK"
+          APP_PATH="$(find "$WORK/Payload" -maxdepth 1 -name '*.app' | head -n 1 || true)"
+          if [ -z "$APP_PATH" ]; then
+            echo "::error::.ipa 안에서 Payload/*.app 을 찾지 못했습니다: $IPA"
+            exit 1
+          fi
+          echo "검증 대상: $IPA → $APP_PATH"
+          ENT_OUT="$WORK/entitlements.plist"
+          if ! codesign -d --entitlements :- "$APP_PATH" > "$ENT_OUT" 2> "$WORK/codesign.err"; then
+            echo "── codesign stderr ──"; cat "$WORK/codesign.err" || true
+            echo "::error::codesign 에서 entitlements 를 읽지 못했습니다."
+            exit 1
+          fi
+          echo "── 서명된 앱 entitlements ──"
+          cat "$ENT_OUT"
+          echo ""
+          if ! grep -q 'com.apple.developer.applesignin' "$ENT_OUT"; then
+            echo "::error::서명된 앱에 com.apple.developer.applesignin entitlement 가 없습니다. App ID(com.anna.muje)의 Sign in with Apple capability · 프로비저닝 프로파일을 확인하세요."
+            echo "── embedded.mobileprovision entitlements (참고) ──"
+            if [ -f "$APP_PATH/embedded.mobileprovision" ]; then
+              security cms -D -i "$APP_PATH/embedded.mobileprovision" 2>/dev/null | plutil -extract Entitlements xml1 -o - - 2>/dev/null || true
+            else
+              echo "embedded.mobileprovision 없음"
+            fi
+            exit 1
+          fi
+          echo "✓ com.apple.developer.applesignin entitlement 확인 완료"
+
+      - name: Upload verified build to App Store Connect
+        run: |
+          set -euo pipefail
+          if [ "$UPLOAD_TO_ASC" != "true" ]; then
+            echo "upload=false → App Store Connect 업로드 건너뜀 (검증된 .ipa 는 아티팩트로 보관)"
+            exit 0
+          fi
+          # 검증을 통과한 아카이브에서만 업로드한다 (destination=upload).
+          PLIST_UPLOAD="$RUNNER_TEMP/ExportOptions.upload.plist"
+          cp "$RUNNER_TEMP/ExportOptions.plist" "$PLIST_UPLOAD"
+          /usr/libexec/PlistBuddy -c "Set :destination upload" "$PLIST_UPLOAD"
+          AUTH=(-authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          UPLOAD_DIR="$RUNNER_TEMP/muje-upload"
+          rm -rf "$UPLOAD_DIR"
+          xcodebuild -exportArchive \
+            -archivePath "$ARCHIVE_PATH" \
+            -exportOptionsPlist "$PLIST_UPLOAD" \
+            -exportPath "$UPLOAD_DIR" \
+            -allowProvisioningUpdates "${AUTH[@]}"
+          echo "✓ App Store Connect 업로드 요청 완료 · 처리(processing)에는 보통 5~30분 걸립니다."
+
+      - name: Collect build artifacts (.ipa · dSYMs)
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/artifacts"
+          if [ -n "${EXPORT_PATH:-}" ] && [ -d "$EXPORT_PATH" ]; then
+            cp -R "$EXPORT_PATH"/. "$RUNNER_TEMP/artifacts"/ 2>/dev/null || true
+          fi
+          if [ -f "$RUNNER_TEMP/entitlements-check/entitlements.plist" ]; then
+            cp "$RUNNER_TEMP/entitlements-check/entitlements.plist" "$RUNNER_TEMP/artifacts/signed-app-entitlements.plist" || true
+          fi
+          if [ -n "${ARCHIVE_PATH:-}" ] && [ -d "$ARCHIVE_PATH/dSYMs" ]; then
+            (cd "$ARCHIVE_PATH" && zip -qr "$RUNNER_TEMP/artifacts/muje-dSYMs.zip" dSYMs) || true
+          fi
+          ls -la "$RUNNER_TEMP/artifacts" || true
+
+      - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ios-export-${{ github.run_number }}
-          path: ${{ runner.temp }}/export
+          name: muje-ios-build-${{ github.run_number }}
+          path: ${{ runner.temp }}/artifacts
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: Cleanup API key
+      - name: Clean up temporary signing files
         if: always()
-        run: rm -rf "$RUNNER_TEMP/asc_keys"
+        run: |
+          rm -rf "$RUNNER_TEMP/asc_keys" "$RUNNER_TEMP/dist.p12" "$RUNNER_TEMP/dist.mobileprovision" "$RUNNER_TEMP/ExportOptions.plist" || true
+          if [ -n "${KEYCHAIN_PATH:-}" ]; then security delete-keychain "$KEYCHAIN_PATH" || true; fi
