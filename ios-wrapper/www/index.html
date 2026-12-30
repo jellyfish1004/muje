@@ -1483,8 +1483,21 @@ function cloudEntitled() {
   var s = (session && session.settings) || {};
   return !!s.pro || Number(s.trialEndsAt || 0) > Date.now();
 }
-function cloudErrText(code) {
+function cloudErrText(code, errObj) {
+  var appleCode = '', errMsg = '';
+  if (code && typeof code === 'object') { errObj = code; code = errObj.code || 'unknown'; }
+  if (errObj && typeof errObj === 'object') {
+    appleCode = String(errObj.appleCode || errObj.errorCode || '');
+    errMsg = String(errObj.message || '');
+  }
   switch (code) {
+    case 'cancel': return 'Apple 로그인을 취소했어요.';
+    case 'apple_error': {
+      var bits = [];
+      if (appleCode && appleCode !== 'unknown') bits.push('코드 ' + appleCode);
+      if (errMsg) bits.push(errMsg.length > 110 ? errMsg.slice(0, 110) + '…' : errMsg);
+      return 'Apple 로그인에 실패했어요' + (bits.length ? ' (' + bits.join(' · ') + ')' : '') + '. 잠시 후 다시 시도해 주세요.';
+    }
     case 'offline': return '인터넷에 연결되어 있지 않아요. 연결되면 다시 시도할게요.';
     case 'auth': return '다시 Apple 로그인해 주세요.';
     case 'differentAccount': return '지금 로그인한 Apple 계정이 연결된 계정과 달라요. 삭제하지 않았어요.';
@@ -1500,6 +1513,7 @@ function cloudErrText(code) {
 function cloudErrShort(code) {
   if (code === 'offline') return '인터넷 연결 확인';
   if (code === 'auth') return '다시 Apple 로그인';
+  if (code === 'apple_error') return 'Apple 로그인 오류';
   if (code === 'tooBig') return '기록이 너무 많아요';
   return '잠시 후 다시 시도';
 }
@@ -1646,7 +1660,7 @@ async function cloudDoSignIn(errEl) {
     if (!r || !r.ok) {
       var code = (r && r.code) || 'unknown';
       if (code !== 'cancel') {
-        var msg = cloudErrText(code);
+        var msg = cloudErrText(code, r);
         if (errEl) errEl.textContent = msg; else toast(msg);
       }
       return r || { ok: false, code: 'unknown' };
@@ -1748,7 +1762,7 @@ async function cloudDoDelete(opts) {
     }
   } else if (!opts.silent) {
     var code = (r && r.code) || 'unknown';
-    if (code !== 'cancel') toast(cloudErrText(code));
+    if (code !== 'cancel') toast(cloudErrText(code, r));
   }
   return r || { ok: false, code: 'unknown' };
 }
@@ -1907,7 +1921,7 @@ function openCloudRestoreSheet(opts) {
   var p = opts.metaRes ? Promise.resolve(opts.metaRes) : Promise.resolve(c.loadBackups());
   p.then(function (res) {
     if (!session || session.decoy) return;
-    if (!res || !res.ok) { toast(cloudErrText((res && res.code) || 'unknown')); return; }
+    if (!res || !res.ok) { toast(cloudErrText(res || 'unknown')); return; }
     if (!res.latest && !res.prev) { toast(cloudErrText('noBackup')); return; }
     var slots = [];
     if (res.latest) slots.push(res.latest);
@@ -1951,7 +1965,7 @@ function openCloudRestoreSheet(opts) {
           var er = $('#cloud-restore-err', w); if (er) er.textContent = '';
           try {
             var rr = await c.loadBackupPayload(slot);
-            if (!rr || !rr.ok) { if (er) er.textContent = cloudErrText((rr && rr.code) || 'corrupt'); btn.disabled = false; return; }
+            if (!rr || !rr.ok) { if (er) er.textContent = cloudErrText(rr || 'corrupt'); btn.disabled = false; return; }
             if (!cloudValidatePayload(rr.payload)) { if (er) er.textContent = cloudErrText('corrupt'); btn.disabled = false; return; }
             var localPhotos = Array.from(session.media.entries()).map(function (e) { return { id: e[0], data: e[1] }; });
             var added = await applyBackup(rr.payload, localPhotos, mode);
@@ -3830,7 +3844,7 @@ function openWithdrawSheet() {
         if (cloudSignedIn()) {
           var cr = await cloudDoDelete({ silent: true });
           if (!cr || !cr.ok) {
-            if (!(cr && cr.code === 'cancel')) err.textContent = cloudErrText((cr && cr.code) || 'unknown');
+            if (!(cr && cr.code === 'cancel')) err.textContent = cloudErrText(cr || 'unknown');
             return; // 클라우드 삭제가 취소/실패면 로컬 탈퇴를 진행하지 않는다
           }
         }

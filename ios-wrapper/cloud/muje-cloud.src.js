@@ -14,7 +14,7 @@
  *      users/{uid}/backups/prev     직전 백업
  *  · 글 기록만 백업한다(사진은 기기에만 · 전송하지 않음).
  *  · 모든 함수는 실패 시 가짜 성공 없이 { ok:false, code } 를 돌려준다.
- *      code: cancel · offline · auth · differentAccount · tooBig · noBackup · corrupt · busy · unavailable · entitlement · unknown
+ *      code: cancel · apple_error · offline · auth · differentAccount · tooBig · noBackup · corrupt · busy · unavailable · entitlement · unknown
  */
 import { initializeApp } from 'firebase/app';
 import {
@@ -105,13 +105,20 @@ const APPLE_SCOPES = ''; // 이메일·이름 요청 안 함 (수집 최소화 �
       });
     } catch (e) {
       var c = String((e && e.code) || ''), msg = String((e && e.message) || e || '');
-      if (c === 'canceled' || c === 'cancel' || /cancel/i.test(c) || /cancel/i.test(msg) || /AuthorizationError error 1000/i.test(msg)) {
+      // 사용자가 실제로 취소한 경우만 조용히 무시한다.
+      // ASAuthorizationError.canceled = 1001 · Swift 패치(patch-ios.mjs)는 사용자 취소를 code 'canceled' 로 구분한다.
+      // ASAuthorizationError.unknown = 1000 (entitlement 누락 등) 을 포함한 나머지 Apple 오류는
+      // 취소로 삼키지 않고 실제 코드·메시지를 그대로 돌려준다.
+      if (c === 'canceled' || c === 'cancel' || c === '1001' || /cancel/i.test(c) || /cancel/i.test(msg)) {
         return { ok: false, code: 'cancel' };
       }
-      return { ok: false, code: 'unknown', message: msg };
+      var appleCode = '';
+      var am = c.match(/^apple-(\d+)$/) || c.match(/^(100\d)$/) || msg.match(/AuthorizationError[^0-9]{0,40}(\d{4})/i) || msg.match(/\berror\s+(100\d)\b/i);
+      if (am) appleCode = am[1];
+      return { ok: false, code: 'apple_error', errorCode: c || 'unknown', appleCode: appleCode, message: msg };
     }
     var idToken = res && res.response && res.response.identityToken;
-    if (!idToken) return { ok: false, code: 'unknown' };
+    if (!idToken) return { ok: false, code: 'apple_error', errorCode: 'no_token', appleCode: '', message: 'Apple에서 identityToken을 받지 못했어요.' };
     return { ok: true, idToken: idToken, rawNonce: rawNonce };
   }
 
