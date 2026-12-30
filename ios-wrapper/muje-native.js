@@ -200,7 +200,7 @@
             notifications: [{
               id: NOTIF_ID_TRIAL,
               title: '무제 PRO 무료 체험 종료 안내',
-              body: '무제 PRO 무료 체험이 이틀 뒤 종료됩니다. 유료 결제를 원하지 않으시면 그 전에 설정 > 구독에서 꼭 해지해 주세요. 기간 내 해지 시 0원.',
+              body: '무제 PRO 무료 체험이 이틀 뒤 종료됩니다. 유료 결제를 원하지 않으시면 그 전에 iPhone 설정 → Apple ID → 구독에서 꼭 해지해 주세요. 기간 내 해지 시 0원.',
               sound: 'default',
               schedule: { at: new Date(at), allowWhileIdle: true },
               extra: { kind: 'trial-end', url: SUBS_URL }

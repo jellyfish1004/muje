@@ -440,13 +440,41 @@ button.plan-row:active{background:#181818;}
 .pro-trial-head span{font-size:10.5px; color:#B5B5B5; border:1px solid #3A3A3A; border-radius:999px; padding:2px 8px; white-space:nowrap;}
 .pro-trial-line{font-size:12.5px; color:#fff; font-weight:600; line-height:1.55;}
 .pro-trial-warn{margin-top:8px; padding:8px 10px; border-radius:10px; background:#000; border:1px solid #2E2E2E; font-size:12px; color:#D9D9D9; line-height:1.55;}
-.pro-trial-warn b{white-space:nowrap;}
+.pro-trial-warn b{white-space:normal;}
 .pro-trial-fine{margin-top:8px; font-size:11px; color:#8A8A8A; line-height:1.55;}
 .pro-trial b{color:#fff; font-weight:700;}
 .plan-name .rec.trial{background:#262626; color:#fff; box-shadow:inset 0 0 0 1px #4A4A4A;}
 .pro-remind{font-size:11.5px; color:#9A9A9A; line-height:1.65; margin:0 0 12px; text-align:center;}
 .pro-policy{margin:0 0 12px; padding:10px 12px; border-radius:12px; background:#0D0D0D; border:1px solid #1E1E1E; font-size:11.5px; color:#8A8A8A; line-height:1.65;}
 .readonly-banner{margin:0 0 12px; padding:11px 13px; border-radius:12px; background:#111; border:1px solid #2A2A2A; font-size:12px; color:#C9C9C9; line-height:1.6;}
+
+/* ---------- v2.3 (빌드 10) · Welcome — Apple로 시작하기 메인 가입 구조 ---------- */
+.welcome-body{flex:1; display:flex; flex-direction:column; justify-content:center; padding-bottom:3vh;}
+.welcome-logo{margin-bottom:38px;}
+.welcome-sub{margin:14px 0 0; font-size:13px; color:#9A9A9A; letter-spacing:.01em; text-align:center;}
+.welcome-cta{width:100%;}
+.apple-pill{display:flex; align-items:center; justify-content:center; gap:9px; width:100%; height:58px; border-radius:999px; background:#000; color:#fff; border:1.5px solid #fff; font-size:17px; font-weight:700; letter-spacing:-.01em; transition:background .12s, color .12s, transform .08s;}
+.apple-pill:active{background:#fff; color:#000;}
+.apple-pill:disabled{opacity:.5;}
+.apple-pill-ic{display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; flex:none;}
+.apple-pill-ic svg{width:18px; height:18px; fill:currentColor;}
+.welcome-note{margin:16px 0 0; font-size:12px; font-weight:500; color:#E6E6E6; letter-spacing:-.02em; line-height:1.55; text-align:center;}
+.welcome-micro{margin:8px 0 0; font-size:11px; color:#7A7A7A; line-height:1.65; text-align:center;}
+.welcome-err{text-align:center; margin:10px 0 0;}
+.welcome-local{margin-top:30px; padding-top:16px; border-top:1px solid #161616;}
+.welcome-link{display:flex; align-items:center; justify-content:center; width:100%; min-height:44px; text-align:center; color:#9A9A9A; font-size:12.5px; padding:0 4px; line-height:1.5; text-decoration:underline; text-underline-offset:3px; text-decoration-color:#444;}
+.welcome-link.dim{color:#666; text-decoration-color:#333;}
+.welcome-link:active{color:#fff;}
+.welcome-foot-note{margin:0 0 2px; font-size:11px; color:#555; text-align:center; line-height:1.55;}
+#screen-welcome.no-cloud .welcome-cta, #screen-welcome.no-cloud .welcome-foot-note{display:none;}
+#screen-welcome.no-cloud .welcome-local{margin-top:0; padding-top:0; border-top:0;}
+.apin-restored{margin:0 0 16px; padding:10px 12px; border-radius:12px; background:#0D0D0D; border:1px solid #262626; font-size:12px; color:#C9C9C9; line-height:1.55;}
+.apin-note{margin:14px 0 0; font-size:11.5px; color:#6E6E6E; line-height:1.6; text-align:center;}
+.pro-renew{margin:0 0 12px; padding:12px 14px; border-radius:14px; background:#0A0A0A; border:1.5px solid #fff; font-size:12.5px; color:#E6E6E6; line-height:1.6;}
+.pro-renew .pr-head{display:block; font-size:11px; letter-spacing:.08em; color:#A8A8A8; font-weight:700; margin-bottom:5px;}
+.pro-renew p{margin:0 0 5px;}
+.pro-renew p:last-child{margin-bottom:0;}
+.pro-renew b{color:#fff;}
 
 /* desktop */
 @media (min-width: 560px){
@@ -465,16 +493,45 @@ button.plan-row:active{background:#181818;}
 
 <div id="cover" class="cover hidden" aria-hidden="true"><div class="cover-icon" id="cover-icon"></div></div>
 
-<!-- ===== welcome ===== -->
+<!-- ===== welcome (v2.3 · Apple로 시작하기 메인) ===== -->
 <section id="screen-welcome" class="screen hidden">
-  <div class="auth">
-    <div class="auth-body">
-      <div class="auth-logo">
+  <div class="auth welcome">
+    <div class="welcome-body">
+      <div class="auth-logo welcome-logo">
         <div class="app-icon lg" id="welcome-icon" aria-hidden="true"></div>
         <div class="welcome-title">무제</div>
+        <p class="welcome-sub">남이 봐도 티 나지 않는 검정과 흰색 기록장</p>
       </div>
-      <button type="button" class="btn-primary" id="welcome-signup">새 계정 만들기</button>
-      <button type="button" class="btn-ghost" id="welcome-login" style="margin-top:10px">로그인</button>
+      <div class="welcome-cta" id="welcome-cta">
+        <button type="button" class="apple-pill" id="welcome-apple"><span class="apple-pill-ic" id="welcome-apple-ic" aria-hidden="true"></span><span id="welcome-apple-txt">Apple로 시작하기</span></button>
+        <p class="welcome-note">Apple 계정으로 시작하면 자동 백업되어 앱을 지워도 복원됩니다.</p>
+        <p class="welcome-micro">글 기록만 백업 · 사진은 이 기기에만 저장 · 최신·직전 2개 보관<br>무료·PRO 모두 Apple 로그인하면 자동 백업·복원을 쓸 수 있어요</p>
+        <div class="form-err welcome-err" id="welcome-err" role="alert"></div>
+      </div>
+      <div class="welcome-local" id="welcome-local">
+        <button type="button" class="welcome-link" id="welcome-signup">로그인 없이 기기에만 저장하고 시작하기</button>
+        <button type="button" class="welcome-link dim" id="welcome-login">기존 로컬 아이디로 로그인</button>
+      </div>
+    </div>
+    <p class="welcome-foot-note" id="welcome-foot-note">기기에만 저장해도 4자리 암호 · Face ID 잠금은 그대로 쓸 수 있어요</p>
+  </div>
+</section>
+
+<!-- ===== Apple 시작 · 4자리 PIN 설정 (v2.3) ===== -->
+<section id="screen-apple-pin" class="screen hidden">
+  <div class="auth">
+    <div class="auth-top"><button class="back-btn" data-back="welcome" aria-label="뒤로"></button></div>
+    <div class="auth-body top">
+      <h1 class="auth-title">4자리 암호 설정</h1>
+      <p class="auth-sub">Apple 계정으로 시작합니다.<br>잠금 화면에서 쓸 4자리 숫자를 정해 주세요.</p>
+      <p class="apin-restored hidden" id="apin-restored"></p>
+      <form id="form-apple-pin" novalidate autocomplete="off">
+        <div class="field"><label for="apin-1">4자리 암호</label><input id="apin-1" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="숫자 4자리"></div>
+        <div class="field"><label for="apin-2">암호 확인</label><input id="apin-2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="다시 입력"></div>
+        <div class="form-err" id="apin-err"></div>
+        <button class="btn-primary" type="submit" id="apin-submit">시작하기</button>
+      </form>
+      <p class="apin-note">잠금 해제는 이 4자리 암호로 하고, 설정에서 Face ID 잠금 해제를 켤 수 있어요.</p>
     </div>
   </div>
 </section>
@@ -1430,6 +1487,8 @@ function syncBioLock(autoPrompt) {
 }
 async function promptBioUnlock(seq) {
   if (seq !== bioPromptSeq) return;
+  var gb = loadGuard();
+  if (gb.until && gb.until > Date.now()) return; // 5회 오입력 잠금 중에는 Face ID로 우회 불가
   var uid = LS.getItem('muje_last_uid');
   var acc = uid ? accounts[uid] : null;
   if (!acc || submittingBio) return;
@@ -1456,8 +1515,8 @@ async function promptBioUnlock(seq) {
    ------------------------------------------------------------
    · window.MujeCloud (www/muje-cloud.js · firebase auth 번들 + Firestore REST) 가 있을 때만 동작.
    · 로그인하지 않아도 모든 로컬 기능은 그대로. Apple 로그인은 '클라우드 백업 계정' 전용.
-   · 자동 백업(쓰기) = 2주 무료 체험·월/연 구독·평생 소장 모두(cloudEntitled).
-     복원(읽기)은 로그인한 사용자라면 체험·구독이 끝나도 언제든 허용.
+   · 빌드 10(2026-12-30 사용자 결정): Apple로 로그인한 사용자는 무료·2주 무료 체험·PRO 구독·평생 소장
+     구분 없이 자동 백업(쓰기)·수동 백업·복원을 그대로 쓸 수 있다 (cloudEntitled() = true).
    · 글 기록(기록·일정·일기·지출·화면 보호)만 백업 — 사진은 이 기기에만 저장(전송 안 함).
    · 보조(decoy) 세션에서는 클라우드 UI·동작 전부 숨김/무시.
    ============================================================ */
@@ -1480,8 +1539,8 @@ function cloudSignedIn() {
   return !!(cloudUi.signedIn && cloudUi.uid && cl && cl.uid === cloudUi.uid);
 }
 function cloudEntitled() {
-  var s = (session && session.settings) || {};
-  return !!s.pro || Number(s.trialEndsAt || 0) > Date.now();
+  // v2.3 (빌드 10): 무료 사용자도 Apple 로그인하면 클라우드 자동 백업·복원을 동일하게 사용 (사용자 결정 2026-12-30)
+  return true;
 }
 function cloudErrText(code, errObj) {
   var appleCode = '', errMsg = '';
@@ -1506,7 +1565,7 @@ function cloudErrText(code, errObj) {
     case 'corrupt': return '백업이 손상돼 복원할 수 없어요. 기존 데이터는 그대로예요.';
     case 'busy': return '백업하는 중이에요. 잠시 후 다시 시도해 주세요.';
     case 'unavailable': return '클라우드 자동 백업은 iOS 앱에서 열려요.';
-    case 'entitlement': return '2주 무료 체험을 시작하면 자동 백업을 켤 수 있어요.';
+    case 'entitlement': return 'Apple로 로그인하면 자동 백업을 켤 수 있어요.';
     default: return '잠시 후 다시 시도해 주세요.';
   }
 }
@@ -1687,7 +1746,7 @@ async function cloudAfterSignIn(uid) {
     await cloudBackupNow({ manual: false });
     toast('Apple 로그인 완료 · 자동 백업을 켰어요');
   } else {
-    toast('Apple 로그인이 완료됐어요 · 2주 무료 체험을 시작하면 기록이 자동으로 백업돼요');
+    toast('Apple 로그인이 완료됐어요 · 자동 백업을 켰어요');
   }
   if (session && currentTab === 'settings') renderTab();
 }
@@ -1717,7 +1776,7 @@ function cloudToggleAuto() {
   writeData(session.uid, 'settings', session.settings);
   if (cl.autoBackup) {
     if (cloudEntitled()) { scheduleCloudBackup(500); toast('자동 백업을 켰어요'); }
-    else toast('2주 무료 체험을 시작하면 자동 백업을 켤 수 있어요');
+    else toast('Apple로 로그인하면 자동 백업을 켤 수 있어요');
   } else {
     cloudTeardown();
     toast('자동 백업을 껐어요');
@@ -1793,13 +1852,13 @@ function cloudCardHTML() {
       '<p class="cloud-desc">Apple 로그인하고 내 기록 자동 백업 켜기 — 앱 삭제·기기 변경 시에도 유지</p>' +
       '<p class="cloud-state">기록·일정·일기·지출을 Apple 계정에 안전하게 보관해요 · 사진은 이 기기에만 저장</p>' +
       '<div class="cloud-actions"><button class="apple-btn" type="button" data-act="cloud-signin">' + APPLE_SVG + 'Apple로 로그인하고 자동 백업 켜기</button></div>' +
-      (ent ? '' : '<p class="cloud-state">2주 무료 체험·PRO 구독·평생 소장에 포함돼요 · <button class="cloud-link" type="button" data-act="cloud-open-pro">PRO 보기</button></p>') +
+      '<p class="cloud-state">무료 사용자도 Apple 로그인하면 자동 백업·복원을 그대로 쓸 수 있어요 · <button class="cloud-link" type="button" data-act="cloud-open-pro">PRO 보기</button></p>' +
     '</div>';
   }
   if (!ent) {
     return '<div class="cloud-card" id="cloud-card">' +
       '<div class="cloud-title">Apple 계정 연결됨</div>' +
-      '<p class="cloud-desc">2주 무료 체험을 시작하면 이 기록이 자동으로 백업돼요</p>' +
+      '<p class="cloud-desc">Apple 로그인으로 자동 백업을 켤 수 있어요</p>' +
       '<p class="cloud-state">사진은 이 기기에만 저장돼요</p>' +
       '<div class="cloud-actions">' +
         '<button class="btn-mini" type="button" data-act="cloud-open-pro">PRO 보기</button>' +
@@ -1832,7 +1891,7 @@ function cloudSignInSheetHTML() {
       '<p class="sheet-desc"><b>클라우드 자동 백업</b> — Apple로 로그인하면 기록·일정·일기·지출이 자동으로 백업돼요.</p>' +
       '<ul>' +
         '<li>로그인하지 않아도 무제의 모든 로컬 기능은 그대로 쓸 수 있어요.</li>' +
-        '<li>2주 무료 체험·월/연 구독·평생 소장에 모두 포함돼요.</li>' +
+        '<li>무료 사용자도 Apple 로그인하면 자동 백업·복원을 그대로 쓸 수 있어요.</li>' +
         '<li>글 기록만 백업되고 <b>사진은 이 기기에만 저장돼요.</b></li>' +
         '<li>계정을 삭제하면 클라우드 백업도 바로 지워져요.</li>' +
       '</ul>' +
@@ -1872,7 +1931,7 @@ function openCloudAccountSheet() {
     '</div>' +
     '<p class="cloud-state" style="margin:0 2px 4px">' + esc(last) + (cnt ? ' · ' + esc(cnt) : '') + '</p>' +
     (cl.lastError ? '<p class="cloud-err-line">방금 백업하지 못했어요 (' + esc(cloudErrShort(cl.lastError)) + ')</p>' : '') +
-    (ent ? '' : '<p class="cloud-state" style="margin:0 2px 8px">2주 무료 체험을 시작하면 이 기록이 자동으로 백업돼요 · <button class="cloud-link" type="button" data-act="cloud-open-pro">PRO 보기</button></p>') +
+    (ent ? '' : '<p class="cloud-state" style="margin:0 2px 8px">Apple 로그인으로 자동 백업을 켤 수 있어요 · <button class="cloud-link" type="button" data-act="cloud-open-pro">PRO 보기</button></p>') +
     '<div class="cloud-actions">' +
       '<button class="btn-mini" type="button" data-act="cloud-backup-now">지금 백업</button>' +
       '<button class="btn-mini" type="button" data-act="cloud-restore">백업에서 복원</button>' +
@@ -1880,7 +1939,7 @@ function openCloudAccountSheet() {
     '<div class="doc" style="margin-top:14px">' +
       '<h3>무엇이 백업되나요?</h3>' +
       '<p>기록·일정·일기·지출과 화면 보호 설정이에요. <b>사진은 이 기기에만 저장되고 백업되지 않아요.</b></p>' +
-      '<p>백업은 최신본과 직전본 2개만 보관해요.</p>' +
+      '<p>백업은 최신본과 직전본 2개만 보관해요. 기록이 아주 많아 압축해도 700KB를 넘으면 클라우드에 담지 못해요.</p>' +
       '<p>기록은 Google Firebase(서울)에 TLS로 암호화 전송되어 보관되고, 로그인한 본인만 볼 수 있어요.</p>' +
       '<p><a href="privacy.html">개인정보처리방침</a></p>' +
     '</div>' +
@@ -1899,7 +1958,7 @@ function openCloudPromptSheet(from) {
       '<p class="sheet-desc"><b>기록이 사라지지 않게 — Apple 로그인하고 자동 백업 켜기</b></p>' +
       '<p>앱을 지우거나 기기를 바꿔도 기록·일정·일기·지출을 그대로 다시 꺼낼 수 있어요. 사진은 이 기기에만 저장돼요.</p>' +
       '<ul>' +
-        '<li>2주 무료 체험·월/연 구독·평생 소장 모두 포함</li>' +
+        '<li>무료·PRO 모두 Apple 로그인하면 자동 백업·복원 사용</li>' +
         '<li>기록·일정·일기·지출만 백업 · 사진은 이 기기에만</li>' +
         '<li>설정 → 클라우드에서 언제든 끄거나 계정을 삭제할 수 있어요</li>' +
       '</ul>' +
@@ -2009,6 +2068,8 @@ function syncStoreEntitlement() {
       if (!st.pro) { st.pro = true; changed = true; }
       if (r.productId && st.proPlan !== r.productId) { st.proPlan = r.productId; changed = true; }
     } else if (st.pro) { st.pro = false; changed = true; }
+    // 스토어가 '유효한 PRO 없음'이라고 확인한 상태라면 시점이 지났거나 무효한 체험 알림은 예약해 둘 이유가 없다
+    if (!r.pro && Number(st.trialEndsAt || 0) > Date.now() && TrialReminder.available()) TrialReminder.cancel();
     if (!changed) return;
     writeData(session.uid, 'settings', st);
     if (!was && cloudEntitled() && cloudSignedIn()) scheduleCloudBackup(500);
@@ -2058,12 +2119,14 @@ function restorePro() {
   });
 }
 function syncTrialReminder() {
-  if (!session || session.decoy) return;
+  if (!session) return;
   if (!TrialReminder.available()) return;
+  // 보조(위장) 세션에서는 알림을 예약하지 않고, 이미 예약된 무제 알림도 즉시 취소한다 (위장 모드에 무제 알림 노출 0)
+  if (session.decoy) return TrialReminder.cancel();
   var endAt = Number(session.settings.trialEndsAt || 0);
-  if (!endAt) return; // 체험 기록이 없으면 예약·취소할 것도 없다
-  if (trialRemindOn() && endAt > Date.now()) TrialReminder.schedule(endAt);
-  else TrialReminder.cancel();
+  if (!endAt) return TrialReminder.cancel();            // 체험 기록이 없으면 남은 예약도 정리
+  if (trialRemindOn() && endAt > Date.now()) return TrialReminder.schedule(endAt);
+  return TrialReminder.cancel();                         // 체험 종료(유료 전환)·알림 꺼짐 → 불필요한 예약 취소
 }
 function trialReminderSheetHTML() {
   if (TrialReminder.available()) {
@@ -2085,7 +2148,7 @@ function openTrialReminderGuideSheet() {
   var html = '<div class="doc">' +
     '<p>무료 체험 종료 알림은 <b>iOS 앱</b>에서만 동작합니다.<br>웹 브라우저에서는 알림을 보내지 않습니다.</p>' +
     '<h3>iOS 앱에서</h3>' +
-    '<p>월·연 구독을 시작하면 <b>무료 체험이 끝나기 2일 전</b>에 기기 안의 로컬 알림으로 미리 알려 드립니다. 알림 문구는 “무제 PRO 무료 체험이 이틀 뒤 종료됩니다. 유료 결제를 원하지 않으시면 그 전에 설정 &gt; 구독에서 꼭 해지해 주세요. 기간 내 해지 시 0원.”입니다.</p>' +
+    '<p>월·연 구독을 시작하면 <b>무료 체험이 끝나기 2일 전</b>에 기기 안의 로컬 알림으로 미리 알려 드립니다. 알림 문구는 “무제 PRO 무료 체험이 이틀 뒤 종료됩니다. 유료 결제를 원하지 않으시면 그 전에 iPhone 설정 → Apple ID → 구독에서 꼭 해지해 주세요. 기간 내 해지 시 0원.”입니다.</p>' +
     '<h3>이렇게 동작해요</h3>' +
     '<ul>' +
       '<li>알림은 iPhone 안에서만 예약되며, 무제 서버로 보내는 정보는 없습니다.</li>' +
@@ -2100,11 +2163,47 @@ function toggleTrialReminder() {
   if (!session || session.decoy) return;
   if (!TrialReminder.available()) { openTrialReminderGuideSheet(); return; }
   var on = !trialRemindOn();
-  session.settings.trialReminder = on;
-  writeData(session.uid, 'settings', session.settings);
-  syncTrialReminder();
-  renderTab();
-  toast(on ? '체험 종료 2일 전 알림을 켰습니다' : '체험 종료 알림을 껐습니다');
+  if (!on) {
+    session.settings.trialReminder = false;
+    writeData(session.uid, 'settings', session.settings);
+    TrialReminder.cancel();
+    renderTab();
+    toast('체험 종료 알림을 껐습니다');
+    return;
+  }
+  var endAt = Number(session.settings.trialEndsAt || 0);
+  if (!endAt || endAt <= Date.now()) {
+    // 지금 무료 체험 중이 아니면 선호도만 저장 (체험 시작 시 만료 2일 전으로 자동 예약)
+    session.settings.trialReminder = true;
+    writeData(session.uid, 'settings', session.settings);
+    renderTab();
+    toast('체험 종료 2일 전 알림을 켰습니다 · 무료 체험을 시작하면 알려 드려요');
+    return;
+  }
+  Promise.resolve(TrialReminder.schedule(endAt)).then(function (res) {
+    if (!session || session.decoy) return;
+    if (res && res.ok) {
+      session.settings.trialReminder = true;
+      writeData(session.uid, 'settings', session.settings);
+      renderTab();
+      toast('체험 종료 2일 전 알림을 켰습니다');
+      return;
+    }
+    var code = (res && res.code) || 'error';
+    session.settings.trialReminder = false;             // 예약 실패 → 켜짐 표시가 거짓이 되지 않게 되돌림
+    writeData(session.uid, 'settings', session.settings);
+    renderTab();
+    if (code === 'permission') toast('알림 권한이 꺼져 있어요 · iPhone 설정 > 알림 > 무제에서 알림을 허용해 주세요');
+    else if (code === 'tooLate') toast('체험 종료까지 2일이 남지 않아 알림을 예약할 수 없어요');
+    else if (code === 'unavailable') toast('체험 종료 알림은 iOS 앱에서만 받을 수 있어요');
+    else toast('체험 종료 알림을 예약하지 못했어요 · 잠시 후 다시 시도해 주세요');
+  }).catch(function () {
+    if (!session) return;
+    session.settings.trialReminder = false;
+    writeData(session.uid, 'settings', session.settings);
+    renderTab();
+    toast('체험 종료 알림을 예약하지 못했어요 · 잠시 후 다시 시도해 주세요');
+  });
 }
 function openReadOnlySheet() {
   var endAt = (session && session.settings && session.settings.trialEndsAt) ? Number(session.settings.trialEndsAt) : 0;
@@ -2235,12 +2334,13 @@ async function copyText(text) {
 /* ============================================================
    화면 전환
    ============================================================ */
-var SCREEN_IDS = ['welcome', 'signup', 'login', 'recover', 'lock', 'app'];
+var SCREEN_IDS = ['welcome', 'signup', 'login', 'recover', 'apple-pin', 'lock', 'app'];
 function showScreen(name) {
   SCREEN_IDS.forEach(function (s) {
     var el = $('#screen-' + s);
     if (el) el.classList.toggle('hidden', s !== name);
   });
+  if (name === 'welcome' && typeof refreshWelcome === 'function') refreshWelcome();
   try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
 }
 function showLock() {
@@ -2252,9 +2352,342 @@ function showLock() {
 }
 function boot() {
   accounts = loadAccounts();
+  refreshWelcome();
   var last = LS.getItem('muje_last_uid');
   if (last && accounts[last]) showLock();
   else showScreen('welcome');
+}
+
+/* ============================================================
+   v2.3 (빌드 10) · 「Apple로 시작하기」 메인 가입 구조
+   ------------------------------------------------------------
+   · 첫 화면 메인 CTA → MujeCloud.signIn() (ASAuthorization → Firebase Apple 인증)
+   · 이 기기에 이 Apple 계정으로 만든 로컬 프로필이 있으면 → 그대로 이어서 로그인
+   · 이 기기에 기존 로컬 기록(로그인 없이 만든 계정)이 있으면 → 기록을 그대로 두고 Apple 계정에 연결
+   · 완전 신규(또는 재설치): 로컬 프로필 자동 생성 → (클라우드 백업 있으면 1탭 복원) → 4자리 PIN 설정 → 앱 진입 + 자동 백업
+   · 무료·체험·PRO·평생 소장 모두 Apple 로그인 시 자동 백업·복원 동일 지원 (cloudEntitled = true)
+   · 보조(decoy) 세션과는 완전히 분리 — decoy에서는 이 경로도 클라우드 UI도 동작하지 않는다
+   ============================================================ */
+var appleBusy = false;
+var applePending = null;
+var appleSubmitting = false;
+
+function setWelcomeErr(msg) { var e = $('#welcome-err'); if (e) e.textContent = msg || ''; }
+function setAppleBtnBusy(busy) {
+  appleBusy = !!busy;
+  var b = $('#welcome-apple'); if (!b) return;
+  b.disabled = !!busy;
+  var t = $('#welcome-apple-txt'); if (t) t.textContent = busy ? 'Apple 계정 확인 중…' : 'Apple로 시작하기';
+}
+function refreshWelcome() {
+  var sec = $('#screen-welcome');
+  if (!sec) return;
+  var on = cloudAvailable();
+  sec.classList.toggle('no-cloud', !on);
+  var su = $('#welcome-signup'), li = $('#welcome-login');
+  if (su) {
+    su.className = on ? 'welcome-link' : 'btn-primary';
+    su.textContent = on ? '로그인 없이 기기에만 저장하고 시작하기' : '새 계정 만들기';
+  }
+  if (li) {
+    li.className = on ? 'welcome-link dim' : 'btn-ghost';
+    li.style.marginTop = on ? '' : '10px';
+    li.textContent = on ? '기존 로컬 아이디로 로그인' : '로그인';
+  }
+  setWelcomeErr('');
+}
+function findAccountByAppleUid(appleUid) {
+  accounts = loadAccounts();
+  var ids = Object.keys(accounts);
+  for (var i = 0; i < ids.length; i++) {
+    var a = accounts[ids[i]];
+    if (a && a.appleUid && a.appleUid === appleUid) return ids[i];
+  }
+  return null;
+}
+function accountDataCount(uid) {
+  var n = 0;
+  ['notes', 'events', 'diaries', 'expenses'].forEach(function (k) {
+    var v = readData(uid, k, []);
+    if (Array.isArray(v)) n += v.length;
+  });
+  return n;
+}
+function findLocalAccountWithData() {
+  accounts = loadAccounts();
+  var last = LS.getItem('muje_last_uid');
+  if (last && accounts[last] && !accounts[last].appleUid && accountDataCount(last) > 0) return last;
+  var ids = Object.keys(accounts);
+  for (var i = 0; i < ids.length; i++) {
+    var a = accounts[ids[i]];
+    if (a && !a.appleUid && accountDataCount(ids[i]) > 0) return ids[i];
+  }
+  return null;
+}
+function applyAppleCloudSettings(uid, appleUid) {
+  var st = readData(uid, 'settings', {});
+  if (!st || typeof st !== 'object') st = {};
+  var cl = (st.cloud && typeof st.cloud === 'object') ? st.cloud : cloudDefaultSettings();
+  if (cl.uid && cl.uid !== appleUid) { cl.lastHash = ''; cl.lastBackupAt = 0; cl.lastCounts = null; cl.lastError = ''; }
+  cl.uid = appleUid;
+  cl.autoBackup = true;
+  st.cloud = cl;
+  writeData(uid, 'settings', st);
+  return st;
+}
+function openApplePinScreen() {
+  if (!applePending) { showScreen('welcome'); return; }
+  var f = $('#form-apple-pin'); if (f && f.reset) f.reset();
+  var e = $('#apin-err'); if (e) e.textContent = '';
+  var r = $('#apin-restored');
+  if (r) {
+    if (applePending.payload) {
+      var p = applePending.payload;
+      var n = { notes: (p.notes || []).length, events: (p.events || []).length, diaries: (p.diaries || []).length, expenses: (p.expenses || []).length };
+      r.textContent = '기존 백업을 불러와요 · 기록 ' + n.notes + ' · 일정 ' + n.events + ' · 일기 ' + n.diaries + ' · 지출 ' + n.expenses + ' (사진은 이 기기에만 저장)';
+      r.classList.remove('hidden');
+    } else {
+      r.classList.add('hidden');
+    }
+  }
+  showScreen('apple-pin');
+}
+function openAppleRestorePrompt(appleUid, latest, prev) {
+  var sub = (latest.createdAt ? fmtBackupStamp(latest.createdAt) + ' · ' : '') + cloudCountsText(latest.counts);
+  var html =
+    '<div class="doc">' +
+      '<p class="sheet-desc"><b>이 Apple 계정으로 저장된 백업을 찾았어요.</b></p>' +
+      '<div class="opt-row active" style="cursor:default"><span><span class="opt-name">최신 백업</span><div class="opt-sub">' + esc(sub) + '</div></span></div>' +
+      '<p class="sheet-note">글 기록(기록·일정·일기·지출·화면 보호 설정)만 불러와요. <b>사진은 이 기기에만 저장돼서 복원되지 않아요.</b></p>' +
+      '<div class="form-err" id="apple-restore-err"></div>' +
+    '</div>' +
+    '<div class="cloud-stack">' +
+      '<button class="btn-primary" type="button" id="apple-restore-yes">기존 백업 불러오기</button>' +
+      '<button class="btn-ghost" type="button" id="apple-restore-no">새로 시작하기</button>' +
+    '</div>' +
+    '<button class="btn-text" type="button" id="apple-restore-cancel" style="margin-top:4px">취소</button>';
+  var done = false;
+  var w = openSheet('백업을 찾았어요', html, {
+    dismissable: false,
+    onClose: function () { if (!done) { applePending = null; showScreen('welcome'); } },
+    onMount: function (w) {
+      $('#apple-restore-cancel', w).addEventListener('click', function () {
+        done = true; applePending = null; closeSheet(w); showScreen('welcome');
+      });
+      $('#apple-restore-no', w).addEventListener('click', function () {
+        done = true; closeSheet(w);
+        if (applePending) { applePending.payload = null; applePending.meta = null; }
+        openApplePinScreen();
+      });
+      $('#apple-restore-yes', w).addEventListener('click', async function () {
+        var btn = $('#apple-restore-yes', w); if (btn.disabled) return;
+        btn.disabled = true;
+        var er = $('#apple-restore-err', w); if (er) er.textContent = '';
+        var c = cloudApi();
+        var rr = null;
+        try { rr = await c.loadBackupPayload('latest'); } catch (e) { rr = null; }
+        if (!rr || !rr.ok) {
+          if (er) er.textContent = cloudErrText((rr && rr.code) || 'unknown');
+          btn.disabled = false;
+          return;
+        }
+        if (!cloudValidatePayload(rr.payload)) {
+          if (er) er.textContent = cloudErrText('corrupt');
+          btn.disabled = false;
+          return;
+        }
+        done = true;
+        if (applePending) { applePending.payload = rr.payload; applePending.meta = rr.meta || latest; }
+        closeSheet(w);
+        openApplePinScreen();
+      });
+    }
+  });
+}
+async function afterAppleWelcome(appleUid) {
+  accounts = loadAccounts();
+  var existing = findAccountByAppleUid(appleUid);
+  if (existing) {
+    applyAppleCloudSettings(existing, appleUid);
+    await startSession(existing, false);
+    await cloudWelcomeFinish(appleUid, { mode: 'returning' });
+    return;
+  }
+  var local = findLocalAccountWithData();
+  if (local) {
+    accounts = loadAccounts();
+    if (accounts[local]) { accounts[local].appleUid = appleUid; saveAccounts(accounts); }
+    applyAppleCloudSettings(local, appleUid);
+    await startSession(local, false);
+    await cloudWelcomeFinish(appleUid, { mode: 'linked' });
+    return;
+  }
+  var c = cloudApi();
+  var backups = null;
+  if (c && typeof c.loadBackups === 'function') { try { backups = await c.loadBackups(); } catch (e) { backups = null; } }
+  applePending = { appleUid: appleUid, backups: (backups && backups.ok) ? backups : null, payload: null, meta: null };
+  var latest = applePending.backups && applePending.backups.latest;
+  if (latest) openAppleRestorePrompt(appleUid, latest, applePending.backups.prev);
+  else openApplePinScreen();
+}
+async function completeAppleSignup(pin) {
+  var p = applePending; if (!p) return;
+  var appleUid = p.appleUid;
+  accounts = loadAccounts();
+  var uid = 'u' + randHex(6);
+  while (accounts[uid]) uid = 'u' + randHex(6);
+  var pwSalt = await makeSalt(), pinSalt = await makeSalt(), recSalt = await makeSalt();
+  var rndPw = randHex(24), rndCode = makeRecoveryCode();
+  var acc = {
+    uid: uid, username: 'Apple 계정', apple: true, appleUid: appleUid,
+    pwSalt: pwSalt, pwHash: await hashVal(pwSalt, rndPw),
+    pinSalt: pinSalt, pinHash: await hashVal(pinSalt, pin),
+    recSalt: recSalt, recHash: await hashVal(recSalt, normCode(rndCode)),
+    createdAt: Date.now()
+  };
+  accounts[uid] = acc;
+  saveAccounts(accounts);
+  var cl = Object.assign(cloudDefaultSettings(), { uid: appleUid, autoBackup: true });
+  var restored = null;
+  ['notes', 'events', 'diaries', 'expenses'].forEach(function (k) {
+    var arr = [];
+    if (p.payload && Array.isArray(p.payload[k])) {
+      arr = p.payload[k].filter(function (x) { return x && typeof x === 'object'; }).map(function (x) {
+        var c = Object.assign({}, x);
+        if (!Array.isArray(c.photos)) c.photos = [];
+        if (!c.id) c.id = makeId(k.slice(0, 2));
+        return c;
+      });
+    }
+    writeData(uid, k, arr);
+  });
+  if (p.payload) {
+    restored = { notes: readData(uid, 'notes', []).length, events: readData(uid, 'events', []).length, diaries: readData(uid, 'diaries', []).length, expenses: readData(uid, 'expenses', []).length };
+    cl.lastBackupAt = (p.meta && p.meta.createdAt) || Date.now();
+    cl.lastCounts = restored;
+    cl.lastError = '';
+  }
+  var st = { autoLock: (p.payload && p.payload.autoLock) ? normalizeAuto(p.payload.autoLock) : '60', decoy: null, cloud: cl };
+  writeData(uid, 'settings', st);
+  LS.setItem('muje_last_uid', uid);
+  applePending = null;
+  await startSession(uid, false);
+  if (!session || session.decoy) return;
+  cloudUi.signedIn = true; cloudUi.uid = appleUid; cloudUi.ready = true;
+  var c = cloudApi();
+  if (c && typeof c.ensureProfile === 'function') { try { await c.ensureProfile(); } catch (e) { /* ignore */ } }
+  if (restored) {
+    // 복원 직후에는 클라우드와 같은 내용으로 간주 → 불필요한 재업로드 생략
+    try {
+      var lh = await sha256Hex(JSON.stringify(backupPayload()));
+      if (session && session.settings && session.settings.cloud) {
+        session.settings.cloud.lastHash = lh;
+        writeData(session.uid, 'settings', session.settings);
+      }
+      cloudTeardown();
+    } catch (e2) { /* ignore */ }
+    renderTab();
+    toast('Apple 계정으로 백업을 불러왔어요 · 기록 ' + restored.notes + ' · 일정 ' + restored.events + ' · 일기 ' + restored.diaries + ' · 지출 ' + restored.expenses + ' (사진은 이 기기에만 있어요)');
+  } else if (cloudEntitled()) {
+    await cloudBackupNow({ manual: false });
+    toast('Apple로 시작했어요 · 자동 백업을 켰어요');
+  } else {
+    toast('Apple로 시작했어요');
+  }
+  if (session && currentTab === 'settings') renderTab();
+}
+
+/* Apple로 시작한 뒤(기존 Apple 프로필·기존 로컬 기록 연결) 클라우드 상태를 맞추고 첫 백업/복원을 처리 */
+async function cloudWelcomeFinish(appleUid, opts) {
+  opts = opts || {};
+  if (!session || session.decoy) return;
+  var c = cloudApi();
+  var cl = cloudSettings();
+  if (cl) { cl.uid = appleUid; cl.autoBackup = true; writeData(session.uid, 'settings', session.settings); }
+  cloudUi.signedIn = true; cloudUi.uid = appleUid; cloudUi.ready = true;
+  if (c && typeof c.ensureProfile === 'function') { try { await c.ensureProfile(); } catch (e) { /* ignore */ } }
+  if (!session || session.decoy) return;
+  var res = null;
+  if (c && typeof c.loadBackups === 'function') { try { res = await c.loadBackups(); } catch (e) { res = null; } }
+  if (!session || session.decoy) return;
+  var hasLocal = session.data.notes.length + session.data.events.length + session.data.diaries.length + session.data.expenses.length > 0;
+  var localHash = '';
+  try { localHash = await sha256Hex(JSON.stringify(backupPayload())); } catch (e) { localHash = ''; }
+  if (!session || session.decoy) return;
+  var latest = (res && res.ok && res.latest) ? res.latest : null;
+  var any = !!(res && res.ok && (res.latest || res.prev));
+  if (latest && localHash && latest.checksum === localHash) {
+    cl.lastHash = localHash;
+    if (!cl.lastBackupAt) cl.lastBackupAt = latest.createdAt || Date.now();
+    if (!cl.lastCounts) cl.lastCounts = latest.counts || null;
+    cl.lastError = '';
+    writeData(session.uid, 'settings', session.settings);
+    if (cloudEntitled()) { scheduleCloudBackup(1200); toast('Apple 계정에 연결됐어요 · 자동 백업이 켜져 있어요'); }
+    else toast('Apple 계정에 연결됐어요');
+    if (currentTab === 'settings') renderTab();
+    return;
+  }
+  if (any) {
+    if (!hasLocal && latest) {
+      var rr = null;
+      try { rr = await c.loadBackupPayload('latest'); } catch (e3) { rr = null; }
+      if (rr && rr.ok && cloudValidatePayload(rr.payload)) {
+        var localPhotos = Array.from(session.media.entries()).map(function (e4) { return { id: e4[0], data: e4[1] }; });
+        var added = await applyBackup(rr.payload, localPhotos, 'replace');
+        if (session && session.settings && session.settings.cloud) {
+          cl.lastBackupAt = (rr.meta && rr.meta.createdAt) || latest.createdAt || Date.now();
+          cl.lastCounts = { notes: added.notes, events: added.events, diaries: added.diaries, expenses: added.expenses };
+          cl.lastError = '';
+          try { cl.lastHash = await sha256Hex(JSON.stringify(backupPayload())); } catch (e5) { cl.lastHash = latest.checksum || ''; }
+          writeData(session.uid, 'settings', session.settings);
+        }
+        cloudTeardown();
+        renderTab();
+        toast('Apple 계정으로 백업을 불러왔어요 · 기록 ' + added.notes + ' · 일정 ' + added.events + ' · 일기 ' + added.diaries + ' · 지출 ' + added.expenses + ' (사진은 이 기기에만 있어요)');
+        return;
+      }
+    }
+    openCloudRestoreSheet({ fromSignIn: true, hasLocal: hasLocal, metaRes: res });
+    return;
+  }
+  if (cloudEntitled()) {
+    await cloudBackupNow({ manual: false });
+    toast(opts.mode === 'linked' ? 'Apple 계정에 연결했어요 · 기존 기록을 그대로 자동 백업했어요' : 'Apple 계정에 연결했어요 · 자동 백업을 켰어요');
+  } else {
+    toast(opts.mode === 'linked' ? 'Apple 계정에 연결했어요 · 기존 기록은 그대로 있어요' : 'Apple 계정에 연결했어요');
+  }
+  if (session && currentTab === 'settings') renderTab();
+}
+async function welcomeAppleStart() {
+  if (appleBusy) return;
+  setWelcomeErr('');
+  var c = cloudApi();
+  if (!c || !c.available || typeof c.signIn !== 'function') {
+    var tu = cloudErrText('unavailable');
+    setWelcomeErr(tu); toast(tu);
+    return;
+  }
+  setAppleBtnBusy(true);
+  try {
+    var r;
+    try { r = await c.signIn(); } catch (e) { r = { ok: false, code: 'unknown' }; }
+    if (!r || !r.ok) {
+      var code = (r && r.code) || 'unknown';
+      if (code !== 'cancel') {   // 취소는 조용히 · 오류 1000 등 실제 오류는 코드·메시지 그대로 안내
+        var msg = cloudErrText(code, r);
+        setWelcomeErr(msg); toast(msg);
+      }
+      return;
+    }
+    try {
+      await afterAppleWelcome(r.uid);
+    } catch (e2) {
+      var m2 = 'Apple로 시작하지 못했어요. 잠시 후 다시 시도해 주세요.';
+      setWelcomeErr(m2); toast(m2);
+    }
+  } finally {
+    setAppleBtnBusy(false);
+  }
 }
 
 /* ============================================================
@@ -2306,6 +2739,7 @@ async function deleteAllUserData(uid) {
 }
 async function deleteAccount(uid) {
   cloudTeardown(); cloudUi.signedIn = false; cloudUi.uid = '';
+  if (TrialReminder.available()) TrialReminder.cancel();
   await deleteAllUserData(uid);
   delete accounts[uid];
   saveAccounts(accounts);
@@ -2339,9 +2773,10 @@ function tickGuard() {
     kp.classList.add('disabled');
     msg.classList.add('err');
     msg.textContent = '5회 연속 잘못 입력했습니다 · ' + sec + '초 후 다시 시도';
+    var bb = $('#btn-bio'); if (bb) bb.classList.add('hidden'); // 5회 오입력 잠금 중에는 Face ID 버튼도 숨김
     return;
   }
-  if (g.until && g.until <= now) { g.until = 0; g.fails = 0; saveGuard(g); }
+  if (g.until && g.until <= now) { g.until = 0; g.fails = 0; saveGuard(g); syncBioLock(false); }
   kp.classList.remove('disabled');
   if (pinErrText) { msg.classList.add('err'); msg.textContent = pinErrText; }
   else { msg.classList.remove('err'); msg.textContent = ''; }
@@ -2487,6 +2922,7 @@ function lockNow() {
 function logout() {
   hideToast();
   closeSheets(); closeLightbox(); coverOff();
+  if (TrialReminder.available()) TrialReminder.cancel();
   cloudTeardown(); cloudUi.signedIn = false; cloudUi.uid = '';
   session = null;
   LS.removeItem('muje_last_uid');
@@ -2522,6 +2958,7 @@ function returnApp() {
       if (clR && clR.lastError && clR.autoBackup && cloudEntitled()) scheduleCloudBackup(1500);
     }
   }
+  if (session) syncTrialReminder(); // 유료 전환·체험 종료 시 남은 알림 정리 / 위장 세션은 취소
   if (!session || !coverState.on) return;
   var ms = session.autoLock === 'instant' ? 0 : (session.autoLock === '60' ? 60000 : 300000);
   if (session.autoLock === 'instant' || (Date.now() - coverState.at) >= ms) lockNow();
@@ -3005,7 +3442,7 @@ function renderSettings(c) {
       '<div class="panel-head"><h1>설정</h1></div>' +
       '<div class="profile-row">' +
         '<div class="avatar">' + ic('doc') + '</div>' +
-        '<div><div class="profile-name">' + esc(session.username) + '</div><div class="profile-sub">' + (session.decoy ? '로컬 계정' : (cloudSignedIn() ? '기기 + 클라우드 백업 연결됨' : '기기에만 저장됨')) + '</div></div>' +
+        '<div><div class="profile-name">' + esc(session.decoy ? '내 기록' : session.username) + '</div><div class="profile-sub">' + (session.decoy ? '로컬 계정' : (cloudSignedIn() ? '기기 + 클라우드 백업 연결됨' : '기기에만 저장됨')) + '</div></div>' +
       '</div>' +
       realOnly(needBackup ? '<button class="backup-banner" type="button" data-act="export-backup-full"><span>백업이 필요합니다</span><span class="bb-cta">지금 백업</span></button>' : '') +
       '<div class="sec-label">일반</div>' +
@@ -3031,10 +3468,12 @@ function renderSettings(c) {
       ) +
       '<div class="sec-label">「무제」</div>' +
       '<div class="group">' +
-        '<button class="srow" type="button" data-act="open-pro"><span>「무제」 PRO</span><span class="srow-val">' + (isTrialExpiredReadOnly() ? '읽기 전용' : (s.pro ? '이용 중' : '2주 무료 체험')) + '</span></button>' +
-        '<div class="group-note trial-info" id="trial-info-note"><b>월·연 구독 2주 무료 체험</b> · 종료 2일 전 앱 알림으로 미리 알려 드립니다 · 기간 내 해지 시 0원<br>유료 결제를 원하지 않으시면 체험 기간이 끝나기 전에 <b>설정 &gt; 구독</b>에서 꼭 해지해 주세요</div>' +
-        '<button class="srow" type="button" data-act="toggle-trial-reminder" id="row-trial-reminder"><span>체험 종료 알림<em class="srow-em">2일 전</em></span><span class="switch' + (trialRemindOn() ? ' on' : '') + (TrialReminder.available() ? '' : ' dim') + '" id="sw-trial-reminder" aria-hidden="true"><i></i></span></button>' +
-        '<div class="group-note" id="trial-reminder-note">' + trialReminderNoteHTML() + '</div>' +
+        realOnly(
+          '<button class="srow" type="button" data-act="open-pro"><span>「무제」 PRO</span><span class="srow-val">' + (isTrialExpiredReadOnly() ? '읽기 전용' : (s.pro ? '이용 중' : '2주 무료 체험')) + '</span></button>' +
+          '<div class="group-note trial-info" id="trial-info-note"><b>월·연 구독 2주 무료 체험</b> · 종료 2일 전 앱 알림으로 미리 알려 드립니다 · 기간 내 해지 시 0원<br>유료 결제를 원하지 않으시면 체험 기간이 끝나기 최소 24시간 전에 <b>iPhone 설정 → Apple ID → 구독</b>에서 꼭 해지해 주세요</div>' +
+          '<button class="srow" type="button" data-act="toggle-trial-reminder" id="row-trial-reminder"><span>체험 종료 알림<em class="srow-em">2일 전</em></span><span class="switch' + (trialRemindOn() ? ' on' : '') + (TrialReminder.available() ? '' : ' dim') + '" id="sw-trial-reminder" aria-hidden="true"><i></i></span></button>' +
+          '<div class="group-note" id="trial-reminder-note">' + trialReminderNoteHTML() + '</div>'
+        ) +
         '<button class="srow" type="button" data-act="open-privacy"><span>개인정보처리방침</span><span class="srow-val">v3</span></button>' +
       '</div>' +
       '<div class="sec-label">계정</div>' +
@@ -3764,28 +4203,33 @@ function openProSheet() {
     return '<button class="plan-row' + (o.rec ? ' featured' : '') + '" type="button" ' + (storeOn ? 'data-act="pro-buy" data-product="' + o.product + '"' : 'disabled') + '>' + inner + '</button>';
   }
   var rows =
-    planRow({ name: '무료', sub: '캘린더·기록·일정·일기·지출 기본 · 통합 검색 · 월간 요약<br>4자리 암호 · 화면 보호 · 로컬 백업·복원', price: '0원' }) +
-    planRow({ name: '월 구독', trial: true, sub: '2주 무료 체험 후 자동 결제<br>보조 암호 · 클라우드 자동 백업(글 기록) · 사진은 기기에만', price: '1,900원', per: '매월 결제', product: PRO_PLANS[0].id }) +
-    planRow({ name: '연 구독', trial: true, rec: true, sub: '2주 무료 체험 후 자동 결제 · 월 구독과 동일<br>월 1,075원꼴 · 약 43% 할인<br>보조 암호 · 클라우드 자동 백업(글 기록)', price: '12,900원', per: '연 1회 결제', product: PRO_PLANS[1].id }) +
-    planRow({ name: '평생 소장', sub: '1회 구매 · 무료 체험 없음<br>보조 암호 · 평생 로컬 기능 확장 · 클라우드 자동 백업(글 기록)<br><span class="plan-excl">사진은 클라우드 백업에 포함되지 않아요(기기에만 저장)</span>', price: '19,900원', per: '1회 결제', product: PRO_PLANS[2].id });
+    planRow({ name: '무료', sub: '캘린더·기록·일정·일기·지출 기본 · 통합 검색 · 월간 요약<br>4자리 암호 · Face ID · 화면 보호 · 로컬 백업·복원<br><b>Apple 로그인 시 클라우드 자동 백업(글 기록) 무료 포함</b>', price: '0원' }) +
+    planRow({ name: '월 구독', trial: true, sub: '2주 무료 체험 후 자동 결제<br>보조 암호(위장 모드) · 무제 PRO 라이선스 · 사진은 기기에만', price: '1,900원', per: '매월 결제', product: PRO_PLANS[0].id }) +
+    planRow({ name: '연 구독', trial: true, rec: true, sub: '2주 무료 체험 후 자동 결제 · 월 구독과 동일<br>월 1,075원꼴 · 약 43% 할인<br>보조 암호(위장 모드) · 무제 PRO 라이선스', price: '12,900원', per: '연 1회 결제', product: PRO_PLANS[1].id }) +
+    planRow({ name: '평생 소장', sub: '1회 구매 · 무료 체험 없음<br>보조 암호(위장 모드) · 평생 로컬 기능 확장<br><span class="plan-excl">사진은 클라우드 백업에 포함되지 않아요(기기에만 저장)</span>', price: '19,900원', per: '1회 결제', product: PRO_PLANS[2].id });
   var html =
     '<div class="pro-hero"><h3>「무제」 PRO</h3><p>출시 첫날부터 PRO 판매 · 월·연 구독은 첫 2주 무료 체험 후 자동 결제</p></div>' +
     '<div class="pro-trial" id="pro-trial-box">' +
       '<div class="pro-trial-head"><b>2주 무료 체험</b><span>월·연 구독</span></div>' +
       '<div class="pro-trial-line">종료 2일 전 앱 알림으로 미리 알려 드립니다</div>' +
       '<div class="pro-trial-line">기간 내 해지 시 0원</div>' +
-      '<div class="pro-trial-warn">유료 결제를 원하지 않으시면 체험 기간이 끝나기 전에 <b>설정 &gt; 구독</b>에서 꼭 해지해 주세요</div>' +
+      '<div class="pro-trial-warn">유료 결제를 원하지 않으시면 체험 기간이 끝나기 전에 <b>iPhone 설정 → Apple ID → 구독</b>에서 꼭 해지해 주세요</div>' +
       '<div class="pro-trial-fine">2주 무료 체험 후 월 1,900원 / 연 12,900원 자동 결제<br>체험 기간(14일) 안에 해지하면 0원 · 평생 소장 19,900원은 1회 구매(무료 체험 제외)</div>' +
     '</div>' +
-    (cloudAvailable() && !cloudSignedIn()
+    (cloudAvailable() && !cloudSignedIn() && session && !session.decoy
       ? '<button class="apple-btn" type="button" data-act="pro-cloud-start" style="margin-bottom:12px">' + APPLE_SVG + 'Apple로 로그인하고 내 기록 자동 백업 켜기</button>'
       : '') +
+    '<div class="pro-renew" id="pro-renew-notice">' +
+      '<span class="pr-head">자동 결제 · 해지 안내</span>' +
+      '<p><b>2주 무료 체험 기간이 끝나기 최소 24시간 전까지 해지하지 않으면 자동으로 유료 구독이 결제됩니다.</b> 원하지 않으시면 체험 종료 전 <b>iPhone 설정 → Apple ID → 구독</b>에서 미리 해지해 주세요.</p>' +
+      '<p>앱 내 <b>체험 종료 2일 전 알림</b>을 켜 두시면 잊지 않고 챙기실 수 있어요. (설정 → 체험 종료 알림)</p>' +
+    '</div>' +
     '<div class="plan-list">' + rows + '</div>' +
     (storeOn
       ? '<button class="btn-text" type="button" data-act="pro-restore">구매 복원</button>' +
-        '<p class="pro-note">결제는 App Store 인앱 결제로 진행됩니다. 구독은 결제 후 App Store 설정에서 언제든 해지할 수 있고, 해지하면 현재 구독 기간이 끝날 때까지 유지됩니다. 체험 기간 안에 해지하면 요금이 청구되지 않습니다. 무료 체험은 이전에 무료 체험을 하지 않은 Apple 계정에 한 번 제공됩니다. 클라우드 자동 백업(글 기록)은 Apple로 로그인해 켤 수 있으며 2주 무료 체험·구독·평생 소장에 모두 포함됩니다. 사진은 클라우드 백업에 포함되지 않습니다.</p>'
+        '<p class="pro-note">결제는 App Store 인앱 결제로 진행됩니다. 구독은 결제 후 App Store 설정에서 언제든 해지할 수 있고, 해지하면 현재 구독 기간이 끝날 때까지 유지됩니다. 체험 기간 안에 해지하면 요금이 청구되지 않습니다. 무료 체험은 이전에 무료 체험을 하지 않은 Apple 계정에 한 번 제공됩니다. 클라우드 자동 백업(글 기록)은 Apple로 로그인하면 무료 사용자도 똑같이 쓸 수 있으며, 사진은 클라우드 백업에 포함되지 않습니다.</p>'
       : '<button class="btn-primary" type="button" disabled>App Store 인앱 결제는 iOS 앱에서 열립니다</button>' +
-        '<p class="pro-note">월·연 구독은 iOS 앱에서 첫 2주 무료 체험 후 자동 결제됩니다(체험 기간 안에 해지하면 0원 · 이전에 무료 체험을 하지 않은 Apple 계정에 한 번). 결제는 iOS 앱의 App Store 인앱 결제로 진행되며, 클라우드 자동 백업(글 기록)은 iOS 앱에서 Apple로 로그인해 켤 수 있습니다(2주 무료 체험·구독·평생 소장 포함 · 사진은 클라우드 백업에 포함되지 않습니다). 구독은 App Store 설정에서 언제든 해지할 수 있습니다.</p>') +
+        '<p class="pro-note">월·연 구독은 iOS 앱에서 첫 2주 무료 체험 후 자동 결제됩니다(체험 기간 안에 해지하면 0원 · 이전에 무료 체험을 하지 않은 Apple 계정에 한 번). 결제는 iOS 앱의 App Store 인앱 결제로 진행되며, 클라우드 자동 백업(글 기록)은 iOS 앱에서 Apple로 로그인하면 무료 사용자도 똑같이 쓸 수 있습니다(사진은 클라우드 백업에 포함되지 않습니다). 구독은 App Store 설정에서 언제든 해지할 수 있습니다.</p>') +
     '<div class="pro-policy"><b>기록은 그대로</b> — 2주 무료 체험이 끝나도 기존에 쓴 기록·일정·일기·지출·사진은 언제든 열람·검색·백업 내보내기할 수 있고, 새 글 작성만 잠깁니다.</div>' +
     '<p class="pro-remind">' + trialReminderSheetHTML() + '</p>' +
     '<p class="pro-legal"><a href="terms.html">이용약관 (EULA)</a> · <a href="privacy.html">개인정보처리방침</a><br>구독은 해지하기 전까지 자동으로 갱신됩니다. 무료 체험은 체험 기간이 끝나기 24시간 전까지 해지하지 않으면 자동으로 결제됩니다.</p>' +
@@ -4000,11 +4444,38 @@ function init() {
     '<button class="key" type="button" data-key="0">0</button>' +
     '<button class="key key-del" type="button" data-key="del" aria-label="지우기">' + ic('backspace') + '</button>';
 
-  /* welcome */
-  $('#welcome-signup').addEventListener('click', function () { $('#form-signup').reset(); $('#su-err').textContent = ''; showScreen('signup'); });
-  $('#welcome-login').addEventListener('click', function () { $('#form-login').reset(); $('#li-err').textContent = ''; showScreen('login'); });
+  /* welcome (v2.3 · Apple로 시작하기 메인) */
+  $('#welcome-apple-ic').innerHTML = APPLE_SVG;
+  $('#welcome-apple').addEventListener('click', function () { welcomeAppleStart(); });
+  $('#welcome-signup').addEventListener('click', function () { setWelcomeErr(''); $('#form-signup').reset(); $('#su-err').textContent = ''; showScreen('signup'); });
+  $('#welcome-login').addEventListener('click', function () { setWelcomeErr(''); $('#form-login').reset(); $('#li-err').textContent = ''; showScreen('login'); });
+  /* Apple 시작 · 4자리 PIN 설정 */
+  $('#form-apple-pin').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!applePending || appleSubmitting) return;
+    var err = $('#apin-err'); err.textContent = '';
+    var p1 = $('#apin-1').value.trim(), p2 = $('#apin-2').value.trim();
+    if (!/^\d{4}$/.test(p1)) { err.textContent = '암호는 숫자 4자리로 입력해 주세요.'; return; }
+    if (p1 !== p2) { err.textContent = '암호가 일치하지 않습니다.'; return; }
+    appleSubmitting = true;
+    var btn = $('#apin-submit'); btn.disabled = true;
+    try {
+      await completeAppleSignup(p1);
+    } catch (ex) {
+      err.textContent = '가입 중 문제가 생겼습니다. 다시 시도해 주세요.';
+    }
+    appleSubmitting = false; btn.disabled = false;
+  });
   $$('.back-btn').forEach(function (b) {
-    b.addEventListener('click', function () { showScreen(b.dataset.back || 'welcome'); });
+    b.addEventListener('click', function () {
+      var target = b.dataset.back || 'welcome';
+      if (target === 'welcome' && b.closest && b.closest('#screen-apple-pin')) {
+        // Apple 인증 뒤 PIN 설정에서 뒤로 → 이번 시작을 취소하고 첫 화면으로 (아직 계정은 만들지 않음)
+        if (applePending) applePending = null;
+        refreshWelcome();
+      }
+      showScreen(target);
+    });
   });
   $('#btn-forgot').addEventListener('click', function () { $('#form-recover').reset(); $('#rc-err').textContent = ''; showScreen('recover'); });
   $('#btn-other').addEventListener('click', function () { showScreen('welcome'); });
@@ -4136,6 +4607,8 @@ window.__muje = {
   search: function (q, cat) { return searchRecords(q, cat || 'all').map(function (r) { return { kind: r.kind, id: r.item.id, date: r.date }; }); },
   monthSummary: function (y, m1) { return session ? monthStats(y, (Number(m1) || 1) - 1) : null; },
   bio: Bio,
+  appleStart: function () { return welcomeAppleStart(); },
+  applePending: function () { return applePending ? { appleUid: applePending.appleUid, hasPayload: !!applePending.payload } : null; },
   store: { available: function () { return Store.available(); }, entitlement: function () { return Store.entitlement(); } },
   cloud: {
     available: function () { return !!(cloudApi() && cloudApi().available); },
