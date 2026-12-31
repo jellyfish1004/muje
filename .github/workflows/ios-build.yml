@@ -62,7 +62,7 @@ jobs:
       XCODE_PROJECT: ios/App/App.xcodeproj
       XCODE_SCHEME: App
       BUNDLE_ID: com.anna.muje
-      MARKETING_VERSION: "2.2.0"
+      MARKETING_VERSION: "2.3.0"
 
     steps:
       - name: Checkout
