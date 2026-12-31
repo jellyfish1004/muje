@@ -505,7 +505,7 @@ button.plan-row:active{background:#181818;}
       <div class="welcome-cta" id="welcome-cta">
         <button type="button" class="apple-pill" id="welcome-apple"><span class="apple-pill-ic" id="welcome-apple-ic" aria-hidden="true"></span><span id="welcome-apple-txt">Apple로 시작하기</span></button>
         <p class="welcome-note">Apple 계정으로 시작하면 자동 백업되어 앱을 지워도 복원됩니다.</p>
-        <p class="welcome-micro">글 기록만 백업 · 사진은 이 기기에만 저장 · 최신·직전 2개 보관<br>무료·PRO 모두 Apple 로그인하면 자동 백업·복원을 쓸 수 있어요</p>
+        <p class="welcome-micro">글 기록만 백업 · 사진은 이 기기에만 저장 · 최신·직전 2개 보관<br>Apple 로그인하면 자동 백업·복원을 쓸 수 있어요</p>
         <div class="form-err welcome-err" id="welcome-err" role="alert"></div>
       </div>
       <div class="welcome-local" id="welcome-local">
@@ -657,6 +657,19 @@ button.plan-row:active{background:#181818;}
 <script>
 (function () {
 'use strict';
+
+/* ============================================================
+   무료 출시 모드 (2027-01-01 사용자 결정)
+   ------------------------------------------------------------
+   · FREE_LAUNCH_MODE = true : PRO 구매 화면 · 'PRO 보기' 버튼 · 설정의 PRO 메뉴 ·
+     2주 무료 체험 안내를 전부 숨기고, 잠겨 있던 기능(새 글 작성 · 클라우드 자동 백업 ·
+     보조 암호 · 평생 저장 기능 등)을 모든 사용자에게 그대로 열어 둔다.
+   · 승인된 인앱 상품 3종(com.anna.muje.pro.monthly / yearly / lifetime) · Store·RevenueCat
+     결제 코드 · 체험 종료 알림 코드는 지우지 않고 이 플래그 뒤에 그대로 남겨 둔다.
+   · 다시 유료(PRO)로 돌아갈 때는 FREE_LAUNCH_MODE 하나만 false 로 바꾸면 된다.
+   ============================================================ */
+var FREE_LAUNCH_MODE = true;
+var PRO_UI_ENABLED = !FREE_LAUNCH_MODE;
 
 /* ============================================================
    유틸 · 아이콘
@@ -1153,6 +1166,7 @@ var TrialReminder = (function () {
 
 /* 무료 체험 종료 후 읽기 전용 판단 (StoreKit 2 entitlement 연결 대비 훅) */
 function isTrialExpiredReadOnly() {
+  if (FREE_LAUNCH_MODE) return false;               // 무료 출시: 체험·구독 잠금 없음 → 모든 사용자가 새 글 작성·저장 가능
   if (!session || session.decoy) return false;
   if (!Store.available()) return false;            // 웹에서는 잠그지 않음
   var s = session.settings || {};
@@ -1540,6 +1554,7 @@ function cloudSignedIn() {
 }
 function cloudEntitled() {
   // v2.3 (빌드 10): 무료 사용자도 Apple 로그인하면 클라우드 자동 백업·복원을 동일하게 사용 (사용자 결정 2026-12-30)
+  // 무료 출시 (2027-01-01): FREE_LAUNCH_MODE 여부와 관계없이 Apple 로그인한 모든 사용자에게 열려 있다.
   return true;
 }
 function cloudErrText(code, errObj) {
@@ -1852,7 +1867,7 @@ function cloudCardHTML() {
       '<p class="cloud-desc">Apple 로그인하고 내 기록 자동 백업 켜기 — 앱 삭제·기기 변경 시에도 유지</p>' +
       '<p class="cloud-state">기록·일정·일기·지출을 Apple 계정에 안전하게 보관해요 · 사진은 이 기기에만 저장</p>' +
       '<div class="cloud-actions"><button class="apple-btn" type="button" data-act="cloud-signin">' + APPLE_SVG + 'Apple로 로그인하고 자동 백업 켜기</button></div>' +
-      '<p class="cloud-state">무료 사용자도 Apple 로그인하면 자동 백업·복원을 그대로 쓸 수 있어요 · <button class="cloud-link" type="button" data-act="cloud-open-pro">PRO 보기</button></p>' +
+      '<p class="cloud-state">Apple 로그인하면 자동 백업·복원을 그대로 쓸 수 있어요' + (PRO_UI_ENABLED ? ' · <button class="cloud-link" type="button" data-act="cloud-open-pro">PRO 보기</button>' : '') + '</p>' +
     '</div>';
   }
   if (!ent) {
@@ -1861,7 +1876,7 @@ function cloudCardHTML() {
       '<p class="cloud-desc">Apple 로그인으로 자동 백업을 켤 수 있어요</p>' +
       '<p class="cloud-state">사진은 이 기기에만 저장돼요</p>' +
       '<div class="cloud-actions">' +
-        '<button class="btn-mini" type="button" data-act="cloud-open-pro">PRO 보기</button>' +
+        (PRO_UI_ENABLED ? '<button class="btn-mini" type="button" data-act="cloud-open-pro">PRO 보기</button>' : '') +
         '<button class="btn-mini" type="button" data-act="cloud-restore">백업에서 복원</button>' +
         '<button class="btn-mini" type="button" data-act="cloud-account">계정 관리</button>' +
       '</div>' +
@@ -1926,12 +1941,12 @@ function openCloudAccountSheet() {
   var cnt = cl.lastCounts ? cloudCountsText(cl.lastCounts) : '';
   var html =
     '<div class="group" style="margin-bottom:14px">' +
-      '<div class="cloud-switch-row"><span>Apple 계정으로 연결됨</span><span class="srow-val">' + (ent ? '자동 백업 사용 가능' : '체험/PRO 필요') + '</span></div>' +
+      '<div class="cloud-switch-row"><span>Apple 계정으로 연결됨</span><span class="srow-val">' + ((ent || !PRO_UI_ENABLED) ? '자동 백업 사용 가능' : '체험/PRO 필요') + '</span></div>' +
       '<button class="cloud-switch-row" type="button" data-act="cloud-toggle-auto"><span>자동 백업</span><span class="switch' + (cl.autoBackup ? ' on' : '') + '" aria-hidden="true"><i></i></span></button>' +
     '</div>' +
     '<p class="cloud-state" style="margin:0 2px 4px">' + esc(last) + (cnt ? ' · ' + esc(cnt) : '') + '</p>' +
     (cl.lastError ? '<p class="cloud-err-line">방금 백업하지 못했어요 (' + esc(cloudErrShort(cl.lastError)) + ')</p>' : '') +
-    (ent ? '' : '<p class="cloud-state" style="margin:0 2px 8px">Apple 로그인으로 자동 백업을 켤 수 있어요 · <button class="cloud-link" type="button" data-act="cloud-open-pro">PRO 보기</button></p>') +
+    ((ent || !PRO_UI_ENABLED) ? '' : '<p class="cloud-state" style="margin:0 2px 8px">Apple 로그인으로 자동 백업을 켤 수 있어요 · <button class="cloud-link" type="button" data-act="cloud-open-pro">PRO 보기</button></p>') +
     '<div class="cloud-actions">' +
       '<button class="btn-mini" type="button" data-act="cloud-backup-now">지금 백업</button>' +
       '<button class="btn-mini" type="button" data-act="cloud-restore">백업에서 복원</button>' +
@@ -1958,7 +1973,7 @@ function openCloudPromptSheet(from) {
       '<p class="sheet-desc"><b>기록이 사라지지 않게 — Apple 로그인하고 자동 백업 켜기</b></p>' +
       '<p>앱을 지우거나 기기를 바꿔도 기록·일정·일기·지출을 그대로 다시 꺼낼 수 있어요. 사진은 이 기기에만 저장돼요.</p>' +
       '<ul>' +
-        '<li>무료·PRO 모두 Apple 로그인하면 자동 백업·복원 사용</li>' +
+        '<li>Apple 로그인하면 자동 백업·복원 사용</li>' +
         '<li>기록·일정·일기·지출만 백업 · 사진은 이 기기에만</li>' +
         '<li>설정 → 클라우드에서 언제든 끄거나 계정을 삭제할 수 있어요</li>' +
       '</ul>' +
@@ -2055,6 +2070,7 @@ function openCloudRestoreSheet(opts) {
 
 /* ---------- App Store 엔타이틀먼트 동기화 (체험 종료·구독 만료 반영) ---------- */
 function syncStoreEntitlement() {
+  if (FREE_LAUNCH_MODE) return;                     // 무료 출시: PRO 엔타이틀먼트 동기화 안 함 (결제 코드는 그대로 보존)
   if (!session || session.decoy) return;
   if (!Store.available() || typeof Store.entitlement !== 'function') return;
   var s = session;
@@ -2121,6 +2137,7 @@ function restorePro() {
 function syncTrialReminder() {
   if (!session) return;
   if (!TrialReminder.available()) return;
+  if (FREE_LAUNCH_MODE) return TrialReminder.cancel();   // 무료 출시: 이전 버전이 예약해 둔 체험 종료 알림 정리
   // 보조(위장) 세션에서는 알림을 예약하지 않고, 이미 예약된 무제 알림도 즉시 취소한다 (위장 모드에 무제 알림 노출 0)
   if (session.decoy) return TrialReminder.cancel();
   var endAt = Number(session.settings.trialEndsAt || 0);
@@ -3466,14 +3483,14 @@ function renderSettings(c) {
         '<div class="sec-label">클라우드</div>' +
         cloudCardHTML()
       ) +
-      '<div class="sec-label">「무제」</div>' +
+      '<div class="sec-label">' + (PRO_UI_ENABLED ? '「무제」' : '앱 정보') + '</div>' +
       '<div class="group">' +
-        realOnly(
+        (PRO_UI_ENABLED ? realOnly(
           '<button class="srow" type="button" data-act="open-pro"><span>「무제」 PRO</span><span class="srow-val">' + (isTrialExpiredReadOnly() ? '읽기 전용' : (s.pro ? '이용 중' : '2주 무료 체험')) + '</span></button>' +
           '<div class="group-note trial-info" id="trial-info-note"><b>월·연 구독 2주 무료 체험</b> · 종료 2일 전 앱 알림으로 미리 알려 드립니다 · 기간 내 해지 시 0원<br>유료 결제를 원하지 않으시면 체험 기간이 끝나기 최소 24시간 전에 <b>iPhone 설정 → Apple ID → 구독</b>에서 꼭 해지해 주세요</div>' +
           '<button class="srow" type="button" data-act="toggle-trial-reminder" id="row-trial-reminder"><span>체험 종료 알림<em class="srow-em">2일 전</em></span><span class="switch' + (trialRemindOn() ? ' on' : '') + (TrialReminder.available() ? '' : ' dim') + '" id="sw-trial-reminder" aria-hidden="true"><i></i></span></button>' +
           '<div class="group-note" id="trial-reminder-note">' + trialReminderNoteHTML() + '</div>'
-        ) +
+        ) : '') +
         '<button class="srow" type="button" data-act="open-privacy"><span>개인정보처리방침</span><span class="srow-val">v3</span></button>' +
       '</div>' +
       '<div class="sec-label">계정</div>' +
@@ -4195,6 +4212,7 @@ async function applyBackup(payload, photos, mode) {
 }
 
 function openProSheet() {
+  if (!PRO_UI_ENABLED) return;                      // 무료 출시: PRO 구매 화면을 열지 않음
   var storeOn = Store.available();
   function planRow(o) {
     var inner = '<div class="plan-info"><div class="plan-name">' + o.name + (o.trial ? '<span class="rec trial">2주 무료 체험</span>' : '') + (o.rec ? '<span class="rec">추천</span>' : '') + '</div><div class="plan-sub">' + o.sub + '</div></div>' +
@@ -4239,7 +4257,7 @@ function openProSheet() {
 function openPrivacySheet() {
   var html =
     '<div class="doc">' +
-      '<p>시행: v3 (2026-12-30 예정) · 개발자 안나</p>' +
+      '<p>시행: v3 (2027-01-01) · 개발자 안나</p>' +
       '<h3>1. 저장되는 정보</h3>' +
       '<p>아이디·암호·4자리 숫자의 솔트 해시, 기록·일정·일기·지출 내용, 첨부한 사진, 앱 설정이 저장됩니다.</p>' +
       '<h3>2. 저장 위치</h3>' +
@@ -4254,8 +4272,8 @@ function openPrivacySheet() {
       '<h3>6. 삭제</h3>' +
       '<p>설정 → 클라우드 → 계정 관리 → 클라우드 계정 삭제: 백업·사용자 문서·Firebase 계정이 즉시 삭제됩니다(기기 기록은 유지). 회원 탈퇴: 클라우드에 연결돼 있으면 클라우드 계정·백업도 함께 삭제되고, 기기의 기록·사진·계정 정보가 즉시 삭제됩니다.</p>' +
       '<p>자동 백업을 끄거나 Apple 로그인을 해제하면 새로 백업하지 않으며, 기존 클라우드 백업은 남습니다(다시 로그인하면 복원·삭제 가능).</p>' +
-      '<h3>7. 백업 파일 · 인앱 결제</h3>' +
-      '<p>사용자가 직접 내보낸 백업 파일은 사용자가 보관합니다. 결제는 Apple App Store 인앱 결제로 처리됩니다.</p>' +
+      '<h3>7. 백업 파일 · 결제</h3>' +
+      '<p>사용자가 직접 내보낸 백업 파일은 사용자가 보관합니다. ' + (PRO_UI_ENABLED ? '결제는 Apple App Store 인앱 결제로 처리됩니다.' : '현재 버전은 인앱 결제를 제공하지 않으며, 결제 수단 정보를 수집하지 않습니다.') + '</p>' +
       '<h3>8. 문의</h3>' +
       '<p>개발자 안나 · jellyfish202526@gmail.com</p>' +
       '<p class="sheet-note">전문은 <a href="privacy.html">privacy.html</a>에서 볼 수 있어요.</p>' +
@@ -4342,8 +4360,8 @@ document.addEventListener('click', function (e) {
       cloudDoSignIn(cer);
       break;
     }
-    case 'cloud-open-pro': closeSheets(); openProSheet(); break;
-    case 'pro-cloud-start': closeSheets(); openCloudPromptSheet('pro'); break;
+    case 'cloud-open-pro': if (PRO_UI_ENABLED) { closeSheets(); openProSheet(); } break;
+    case 'pro-cloud-start': if (PRO_UI_ENABLED) { closeSheets(); openCloudPromptSheet('pro'); } break;
     case 'cloud-backup-now': cloudBackupNow({ manual: true }); break;
     case 'cloud-retry': cloudBackupNow({ manual: true }); break;
     case 'cloud-restore': openCloudRestoreSheet(); break;
@@ -4352,10 +4370,10 @@ document.addEventListener('click', function (e) {
     case 'cloud-delete': openCloudDeleteSheet(); break;
     case 'cloud-toggle-auto': cloudToggleAuto(); break;
     case 'cloud-overwrite-local': cloudOverwriteLocal(); break;
-    case 'pro-buy': buyPro(t.dataset.product); break;
-    case 'pro-restore': restorePro(); break;
-    case 'toggle-trial-reminder': toggleTrialReminder(); break;
-    case 'readonly-open-pro': closeSheets(); openProSheet(); break;
+    case 'pro-buy': if (PRO_UI_ENABLED) buyPro(t.dataset.product); break;
+    case 'pro-restore': if (PRO_UI_ENABLED) restorePro(); break;
+    case 'toggle-trial-reminder': if (PRO_UI_ENABLED) toggleTrialReminder(); break;
+    case 'readonly-open-pro': if (PRO_UI_ENABLED) { closeSheets(); openProSheet(); } break;
     case 'export-expense-csv': exportExpenseCsv(); break;
     case 'quick-add': {
       var qsh = t.closest ? t.closest('.sheet-backdrop') : null;
@@ -4387,7 +4405,7 @@ document.addEventListener('click', function (e) {
     case 'export-backup-full': exportBackup(true); break;
     case 'export-backup-text': exportBackup(false); break;
     case 'import-backup': $('#file-import').click(); break;
-    case 'open-pro': openProSheet(); break;
+    case 'open-pro': if (PRO_UI_ENABLED) openProSheet(); break;
     case 'open-privacy': openPrivacySheet(); break;
     case 'logout': askLogout(); break;
     case 'withdraw': openWithdrawSheet(); break;
@@ -4599,6 +4617,8 @@ else init();
 /* 테스트/디버그용 최소 노출 (읽기 전용 점검) */
 window.__muje = {
   version: 2,
+  freeLaunch: FREE_LAUNCH_MODE,
+  proUiEnabled: PRO_UI_ENABLED,
   sha256Fallback: sha256Fallback,
   sha256Hex: sha256Hex,
   getSession: function () { return session ? { uid: session.uid, decoy: session.decoy, autoLock: session.autoLock, pro: !!(session.settings && session.settings.pro), biometric: !!(session.settings && session.settings.biometric), trialReminder: !(session.settings && session.settings.trialReminder === false), trialEndsAt: (session.settings && session.settings.trialEndsAt) || 0, readOnly: isTrialExpiredReadOnly() } : null; },
