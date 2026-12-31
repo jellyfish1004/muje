@@ -1,6 +1,6 @@
 {
   "name": "muje-ios",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
   "description": "무제(MUJE) — 잠금 일기·캘린더·가계부 · Capacitor iOS 포장(로컬 번들 + 네이티브 다듬기 + StoreKit + Apple 로그인 클라우드 백업)",
   "author": "안나",

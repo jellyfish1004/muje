@@ -11,12 +11,12 @@
  *      - UIViewControllerBasedStatusBarAppearance = true (@capacitor/status-bar 요구 사항)
  *      - UISupportedInterfaceOrientations = 세로(Portrait)만
  *      - CFBundleDevelopmentRegion = ko · CFBundleLocalizations = ["ko"] (App Store 언어 표시: 영어 → 한국어)
- *      - CFBundleShortVersionString = 2.2.0 (고정 문자열 — 워크플로의 MARKETING_VERSION 값과 무관하게 2.2.0으로 표기)
+ *      - CFBundleShortVersionString = 2.3.0 (고정 문자열 — 워크플로의 MARKETING_VERSION 값과 무관하게 2.3.0으로 표기)
  *   2) AppIcon.appiconset/AppIcon-512@2x.png ← assets/appicon-1024.png (1024×1024, 알파 없음)
  *   3) Splash.imageset/splash-2732x2732*.png ← assets/splash-2732x2732.png
  *   4) App.xcodeproj/project.pbxproj
  *      - TARGETED_DEVICE_FAMILY = 1 (iPhone 전용 — iPad 스크린샷·레이아웃 요구 제거)
- *      - MARKETING_VERSION = 2.2.0
+ *      - MARKETING_VERSION = 2.3.0
  *      - CODE_SIGN_ENTITLEMENTS = App/App.entitlements · SystemCapabilities com.apple.SignInWithApple
  *   5) App/App.entitlements — Sign in with Apple entitlement (com.apple.developer.applesignin = [Default])
  *   6) @capacitor-community/apple-sign-in Plugin.swift 하드닝 (idempotent · MUJE_PATCHED)
@@ -99,7 +99,7 @@ next = setString(next, 'UIUserInterfaceStyle', 'Dark');
 next = setBool(next, 'UIViewControllerBasedStatusBarAppearance', true);
 next = setString(next, 'CFBundleDevelopmentRegion', 'ko');
 next = setArray(next, 'CFBundleLocalizations', ['ko']);
-next = setString(next, 'CFBundleShortVersionString', '2.2.0');
+next = setString(next, 'CFBundleShortVersionString', '2.3.0');
 const ORNT_ALL = /(<key>UISupportedInterfaceOrientations(?:~ipad)?<\/key>\s*<array>)([\s\S]*?)(<\/array>)/g;
 next = next.replace(ORNT_ALL, '$1\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t$3');
 if (next !== xml) { fs.writeFileSync(INFO, next, 'utf8'); changed.push('Info.plist'); }
@@ -159,7 +159,7 @@ function addEntitlementSettings(pbxText) {
 let pbx = fs.readFileSync(PBX, 'utf8');
 let nextPbx = pbx
   .replace(/TARGETED_DEVICE_FAMILY = "1,2";/g, 'TARGETED_DEVICE_FAMILY = 1;')
-  .replace(/MARKETING_VERSION = [^;]+;/g, 'MARKETING_VERSION = 2.2.0;');
+  .replace(/MARKETING_VERSION = [^;]+;/g, 'MARKETING_VERSION = 2.3.0;');
 nextPbx = addEntitlementSettings(nextPbx);
 if (nextPbx !== pbx) { fs.writeFileSync(PBX, nextPbx, 'utf8'); changed.push('project.pbxproj'); }
 

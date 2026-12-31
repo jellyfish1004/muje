@@ -1,5 +1,5 @@
 /**
- * muje-cloud.src.js — 「무제」 v2.2 클라우드 자동 백업 · Apple 로그인 · 클라우드 계정 삭제 (ESM 소스)
+ * muje-cloud.src.js — 「무제」 v2.3 클라우드 자동 백업 · Apple 로그인 · 클라우드 계정 삭제 (ESM 소스)
  *
  *  sync-www.mjs 가 esbuild 로 번들( firebase/app + firebase/auth 포함 · IIFE · 전역 window.MujeCloud )해서
  *  ios-wrapper/www/muje-cloud.js 로 만든다.
@@ -33,7 +33,7 @@ const FIREBASE_CONFIG = {
   messagingSenderId: '552491051403',
   appId: '1:552491051403:web:2dc85af72307ef9b54278e'
 };
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.3.0';
 const APPLE_CLIENT_ID = 'com.anna.muje';
 const APPLE_SCOPES = ''; // 이메일·이름 요청 안 함 (수집 최소화 · App Privacy 라벨과 일치)
 
