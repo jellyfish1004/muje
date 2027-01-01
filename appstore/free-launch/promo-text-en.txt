@@ -1,0 +1,1 @@
+Black-and-white notes, diary and expenses with a 4-digit lock. Shows each amount in the currency it was saved in — no exchange-rate conversion — in Korean or English.

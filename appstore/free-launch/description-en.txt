@@ -1,0 +1,62 @@
+Records pile up, while apps keep getting in your way — stickers, characters, pop-ups, and one day records that are gone.
+Untitled goes the other way: black and white, nothing but what you need.
+
+■ Black and white, so the writing comes first
+Calendar, notes, events, diary and expenses all sit on the same black background. No ad banners, no recommendation pop-ups, no prompts.
+
+■ Calendar first — tap a date for the whole day
+The app opens on this month's calendar. Tap a date to see that day's notes, events, diary and expenses in one list; dots under a date show what's recorded.
+Tap + at the bottom right and pick a type — a title alone saves it. Bills, rent or a transit pass that repeats weekly or monthly appear automatically, with short months adjusted.
+
+■ Unified search
+Type a word at the top to find notes, events, diary and expenses at once, matches highlighted. Narrow by type with the chips.
+
+■ Monthly summary
+In the calendar's Summary view: total spent this month and the change from last month, counts, spending by category (Food · Living · Transport · Health · Other) as monochrome bars, top tags and biggest expenses.
+
+■ Lock — 4-digit passcode and Face ID
+· 4-digit passcode on opening the app; Face ID Unlock in the iOS app (passcode if cancelled or unavailable).
+· Secondary passcode: opens a plain screen with two ordinary memos.
+· 5 wrong tries lock input for 30 seconds; screen lock after instantly, 1 or 5 minutes away.
+· Reset with the recovery code from sign-up. Passcodes are stored only as salted hashes.
+
+■ Photos
+Attach photos to any record; the Photos view gathers them all in a 3-column grid.
+
+■ Backup and restore
+· Full backup (with photos) or text-only backup; SHA-256 checksum verifies integrity.
+· Import preview: merge with existing data or replace all.
+· Export expenses as a monthly CSV.
+· Cloud auto backup: sign in with Apple and your written records back up automatically; restore after reinstalling or changing phones (photos stay on this device). Turn it on or off in Settings → Cloud.
+
+■ Multi-currency amounts — no exchange-rate conversion
+· Currency symbol and decimals follow your device region (US $, Korea ₩, Japan ¥ and more); change it anytime in Settings.
+· Dollars show two decimals ($12.50), won whole amounts (₩12,500); you can type decimals too.
+· No exchange-rate conversion: every record keeps the currency it was saved in, and older records stay in Korean won.
+· Totals, summaries and charts total each currency separately — different currencies are never added together.
+
+■ Privacy · security
+· Firebase security rules limit access to your own Apple account.
+· Traffic to the Seoul (asia-northeast3) server uses HTTPS (TLS); app-level end-to-end encryption is not yet applied.
+· Photos are never sent to the server and stay on this device.
+· No ads, analytics or tracking; no data sold or shared.
+· No in-app purchases in this version; no payment information is collected.
+
+■ Every feature with no in-app purchases
+· Calendar · notes · events · diary · expenses · unified search · monthly summary · photos
+· 4-digit passcode · Face ID unlock · screen lock · secondary passcode (decoy mode)
+· Full backup · text-only backup · import backup · expense CSV
+· Cloud auto backup (written records) and restore with Apple sign-in
+· Korean and English — follows your device language, switchable in Settings
+
+· Deleting the app deletes records and photos (cloud backup can restore written records).
+· Delete account: Settings → Cloud → Manage account → Delete cloud account. To erase device records too: Settings → Account → Delete account.
+
+Terms of Use: https://jellyfish1004.github.io/muje/terms.html
+Privacy Policy: https://jellyfish1004.github.io/muje/privacy.html
+Support: https://jellyfish1004.github.io/muje/support.html
+
+Made by Anna · Widen by anna
+Contact: jellyfish202526@gmail.com
+Another app — Sotong: a letter that opens on a date you choose. (Free)
+https://apps.apple.com/kr/app/id6852305836

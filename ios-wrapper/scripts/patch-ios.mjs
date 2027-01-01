@@ -10,7 +10,7 @@
  *      - UIUserInterfaceStyle = Dark (검정·흰색 화면 고정)
  *      - UIViewControllerBasedStatusBarAppearance = true (@capacitor/status-bar 요구 사항)
  *      - UISupportedInterfaceOrientations = 세로(Portrait)만
- *      - CFBundleDevelopmentRegion = ko · CFBundleLocalizations = ["ko"] (App Store 언어 표시: 영어 → 한국어)
+ *      - CFBundleDevelopmentRegion = ko · CFBundleLocalizations = ["ko", "en"] (한국어·English 이중언어 지원 — 2027-01-02 영문판)
  *      - CFBundleShortVersionString = 2.3.0 (고정 문자열 — 워크플로의 MARKETING_VERSION 값과 무관하게 2.3.0으로 표기)
  *   2) AppIcon.appiconset/AppIcon-512@2x.png ← assets/appicon-1024.png (1024×1024, 알파 없음)
  *   3) Splash.imageset/splash-2732x2732*.png ← assets/splash-2732x2732.png
@@ -98,7 +98,7 @@ next = setBool(next, 'ITSAppUsesNonExemptEncryption', false);
 next = setString(next, 'UIUserInterfaceStyle', 'Dark');
 next = setBool(next, 'UIViewControllerBasedStatusBarAppearance', true);
 next = setString(next, 'CFBundleDevelopmentRegion', 'ko');
-next = setArray(next, 'CFBundleLocalizations', ['ko']);
+next = setArray(next, 'CFBundleLocalizations', ['ko', 'en']);
 next = setString(next, 'CFBundleShortVersionString', '2.3.0');
 const ORNT_ALL = /(<key>UISupportedInterfaceOrientations(?:~ipad)?<\/key>\s*<array>)([\s\S]*?)(<\/array>)/g;
 next = next.replace(ORNT_ALL, '$1\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t$3');

@@ -1,0 +1,12 @@
+Untitled v2.3 update
+
+· Currency display that follows your device region (US $, Korea ₩, Japan ¥ and more) — change it anytime in Settings
+· Dollars show two decimals ($12.50), won shows whole amounts (₩12,500); amounts can be typed with decimals
+· No exchange-rate conversion — saved records keep their own currency, and different currencies are totalled separately, never added together
+· English version — follows your device language; switch between 한국어 and English in Settings
+· Contact (jellyfish202526@gmail.com) added in Settings
+· All features available with no in-app purchases in this version
+· Sign in with Apple — your written records back up to the cloud automatically
+· Restore on a new phone or reinstall — preview the latest (or previous) backup and merge or replace
+· Delete cloud account — Settings → Cloud → Manage account
+· All local features work without signing in
